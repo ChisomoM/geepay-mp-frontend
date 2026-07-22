@@ -1,6 +1,6 @@
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/lib/context/useAuth';
-import { AdminDashboardHeader, AdminDashboardOverview } from '../../components/portal/admin/AdminDashboard';
+import { AdminDashboardHeader, AdminDashboardOverview } from './AdminDashboard';
 
 export default function AdminDashboardPage() {
   const { isAdmin, user } = useAuth();

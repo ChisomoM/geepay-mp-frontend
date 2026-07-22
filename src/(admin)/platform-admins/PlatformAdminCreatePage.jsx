@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { adminApi } from '@/lib/api/services';
-import { OnboardingLayout, OnboardingNav, AuthPageLink } from '../../components/onboarding/OnboardingLayout';
-import { FormField, SelectField } from '../../components/onboarding/OnboardingFields';
-import { PasswordField } from '../../components/shared/PasswordField';
-import { ADMIN_ROLES } from '../../components/onboarding/onboardingConfig';
-import { ErrorState } from '../../components/common/ErrorState';
+import { OnboardingLayout, OnboardingNav, AuthPageLink } from '@/components/onboarding/OnboardingLayout';
+import { FormField, SelectField } from '@/components/onboarding/OnboardingFields';
+import { PasswordField } from '@/components/shared/PasswordField';
+import { ADMIN_ROLES } from '@/components/onboarding/onboardingConfig';
+import { ErrorState } from '@/components/common/ErrorState';
 
 const STEPS = [
   { id: 'profile', label: 'Admin profile' },

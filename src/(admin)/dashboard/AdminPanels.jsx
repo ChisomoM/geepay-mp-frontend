@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { adminApi } from '@/lib/api/services';
 import { normalizeStoreList } from '@/lib/normalizeApi';
-import { useAsync } from '../../../hooks/useAsync';
-import { ErrorState } from '../../common/ErrorState';
-import { TableSkeleton } from '../../common/Skeleton';
-import { PasswordField } from '../../shared/PasswordField';
+import { useAsync } from '@/hooks/useAsync';
+import { ErrorState } from '@/components/common/ErrorState';
+import { TableSkeleton } from '@/components/common/Skeleton';
+import { PasswordField } from '@/components/shared/PasswordField';
 import { DEFAULT_CURRENCY, DEFAULT_PHONE_PLACEHOLDER } from '@/lib/locale';
 
 export function OnboardOwnerForm({ onSuccess }) {

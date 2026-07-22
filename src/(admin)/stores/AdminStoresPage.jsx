@@ -1,6 +1,6 @@
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/lib/context/useAuth';
-import { CreateStoreForm, StoreListAdmin } from '../../components/portal/admin/AdminPanels';
+import { CreateStoreForm, StoreListAdmin } from '../dashboard/AdminPanels';
 
 export default function AdminStoresPage() {
   const { isAdmin } = useAuth();

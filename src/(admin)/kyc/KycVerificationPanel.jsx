@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { adminApi } from '@/lib/api/services';
-import { useFetchWrapper } from '../../hooks/useFetchWrapper';
+import { useFetchWrapper } from '@/hooks/useFetchWrapper';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/shared/Modal';
-import { ErrorState } from '../common/ErrorState';
-import { TableSkeleton } from '../common/Skeleton';
+import { ErrorState } from '@/components/common/ErrorState';
+import { TableSkeleton } from '@/components/common/Skeleton';
 
 const DUMMY_KYC_QUEUE = [
   {

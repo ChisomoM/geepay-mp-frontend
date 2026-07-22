@@ -10,11 +10,11 @@ import PortalLoginPage from './pages/PortalLoginPage';
 import PortalHomePage from './pages/PortalHomePage';
 import MerchantSelfRegisterPage from './pages/Auth/MerchantSelfRegisterPage';
 
-import AdminDashboardPage from './pages/portal/AdminDashboardPage';
-import AdminStoresPage from './pages/portal/AdminStoresPage';
-import AdminKycPage from './pages/AdminPortal/KycPage';
-import AdminMerchantOnboardPage from './pages/AdminPortal/MerchantOnboardPage';
-import PlatformAdminCreatePage from './pages/AdminPortal/PlatformAdminCreatePage';
+import AdminDashboardPage from '@/(admin)/dashboard/AdminDashboardPage';
+import AdminStoresPage from '@/(admin)/stores/AdminStoresPage';
+import AdminKycPage from '@/(admin)/kyc/KycPage';
+import AdminMerchantOnboardPage from '@/(admin)/merchants-onboarding/MerchantOnboardPage';
+import PlatformAdminCreatePage from '@/(admin)/platform-admins/PlatformAdminCreatePage';
 
 import OwnerDashboardPage from './pages/portal/OwnerDashboardPage';
 import MerchantProductsPage from './pages/MerchantPortal/ProductsPage';

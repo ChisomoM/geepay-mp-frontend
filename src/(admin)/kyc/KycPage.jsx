@@ -1,6 +1,6 @@
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/lib/context/useAuth';
-import { KycVerificationPanel } from '../../components/admin/KycVerificationPanel';
+import { KycVerificationPanel } from './KycVerificationPanel';
 
 export default function AdminKycPage() {
   const { isAdmin } = useAuth();
