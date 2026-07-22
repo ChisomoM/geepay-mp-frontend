@@ -1,5 +1,5 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { ProtectedRoute } from './components/common/ProtectedRoute';
+import { ProtectedRoute } from '@/lib/ProtectedRoute';
 import { PortalDashboardLayout } from './layouts/PortalDashboardLayout';
 import { PublicStorefrontLayout } from './layouts/PublicStorefrontLayout';
 import { MarketplaceProvider, MarketplaceBootstrap } from '@/lib/context/marketplace';
