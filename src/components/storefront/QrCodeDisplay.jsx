@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { generateQrMatrix } from '../../utils/qrCode';
+import { generateQrMatrix } from '@/lib/qrCode';
 
 export function QrCodeDisplay({ text, moduleSize = 5, margin = 4, className = '' }) {
   const { matrix, dim } = useMemo(() => {
