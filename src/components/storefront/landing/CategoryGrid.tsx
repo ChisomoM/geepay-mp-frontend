@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, type ElementType } from 'react';
 import { Link } from 'react-router-dom';
 import { getStoreImageUrl } from '@/lib/normalizeApi';
 import { normalizeProductList } from '@/lib/normalizeApi';
@@ -79,8 +79,8 @@ export function CategoryGrid({ stores, currentStoreId, products }) {
           className="scrollbar-hide flex gap-4 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 sm:overflow-visible lg:grid-cols-4 lg:gap-5"
         >
           {categories.map((cat) => {
-            const CardWrapper = cat.slug ? Link : 'a';
-            const linkProps = cat.slug
+            const CardWrapper: ElementType = cat.slug ? Link : 'a';
+            const linkProps: Record<string, string> = cat.slug
               ? { to: cat.href }
               : { href: cat.href };
 
