@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { buildHeroSlides } from '../../../utils/heroImages';
+import { buildHeroSlides } from '@/lib/heroImages';
 
 const AUTOPLAY_MS = 5500;
 
