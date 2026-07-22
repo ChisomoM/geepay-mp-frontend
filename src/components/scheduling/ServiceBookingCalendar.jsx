@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { Button } from '../ui/Button';
+import { Button } from '@/components/ui/button';
 import { DEFAULT_LOCALE } from '../../utils/locale';
 
 const TIME_SLOTS = [

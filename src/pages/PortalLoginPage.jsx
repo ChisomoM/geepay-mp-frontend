@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Navigate, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { PasswordField } from '../components/ui/PasswordField';
+import { PasswordField } from '../components/shared/PasswordField';
 
 const SLIDES = [
   {

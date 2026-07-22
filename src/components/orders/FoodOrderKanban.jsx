@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { formatCurrency } from '../../utils/format';
 import { STATUS_LABELS } from '../../utils/marketplaceWorkflows';
-import { Button } from '../ui/Button';
-import { Modal } from '../ui/Modal';
+import { Button } from '@/components/ui/button';
+import { Modal } from '@/components/shared/Modal';
 
 function OrderCard({ order, onAdvance, nextStatus, laneColor }) {
   const total = order.total ?? order.total_amount;

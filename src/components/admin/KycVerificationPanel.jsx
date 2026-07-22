@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { adminApi } from '../../services/api';
 import { useFetchWrapper } from '../../hooks/useFetchWrapper';
-import { Button } from '../ui/Button';
-import { Modal } from '../ui/Modal';
+import { Button } from '@/components/ui/button';
+import { Modal } from '@/components/shared/Modal';
 import { ErrorState } from '../common/ErrorState';
 import { TableSkeleton } from '../common/Skeleton';
 

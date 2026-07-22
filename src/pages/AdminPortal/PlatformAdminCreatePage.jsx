@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { adminApi } from '../../services/api';
 import { OnboardingLayout, OnboardingNav, AuthPageLink } from '../../components/onboarding/OnboardingLayout';
 import { FormField, SelectField } from '../../components/onboarding/OnboardingFields';
-import { PasswordField } from '../../components/ui/PasswordField';
+import { PasswordField } from '../../components/shared/PasswordField';
 import { ADMIN_ROLES } from '../../components/onboarding/onboardingConfig';
 import { ErrorState } from '../../components/common/ErrorState';
 

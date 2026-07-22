@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ProductVariantSelector } from '../variants/ProductVariantSelector';
-import { Modal } from '../ui/Modal';
-import { Button } from '../ui/Button';
+import { Modal } from '@/components/shared/Modal';
+import { Button } from '@/components/ui/button';
 
 /**
  * Storefront add-to-cart with optional variant picker modal.

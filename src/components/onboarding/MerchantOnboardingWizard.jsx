@@ -15,7 +15,7 @@ import {
   FormField,
   SelectField,
 } from './OnboardingFields';
-import { PasswordField } from '../ui/PasswordField';
+import { PasswordField } from '../shared/PasswordField';
 import {
   INITIAL_MERCHANT_FORM,
   USER_FILE_FIELDS,

@@ -5,7 +5,7 @@ import { useMarketplace } from '../../context/MarketplaceContext';
 import { useMarketplaceCapabilities } from '../../hooks/useMarketplaceCapabilities';
 import { FoodOrderKanban } from '../orders/FoodOrderKanban';
 import { OrderKanban } from '../portal/owner/OwnerPanels';
-import { Button } from '../ui/Button';
+import { Button } from '@/components/ui/button';
 import { ErrorState } from '../common/ErrorState';
 import { TableSkeleton } from '../common/Skeleton';
 
