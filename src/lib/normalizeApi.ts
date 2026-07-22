@@ -1,3 +1,8 @@
+import type { Store } from '@/types/store';
+import type { Product } from '@/types/product';
+import type { Order } from '@/types/order';
+import type { Membership } from '@/types/membership';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -5,11 +10,11 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
  * { stores: [{ id, owner_id, name, slug, description, ussd_code, currency, image_url?, is_active }] }
  */
 
-export function isUuid(value) {
+export function isUuid(value: unknown) {
   return typeof value === 'string' && UUID_RE.test(value);
 }
 
-function pickArray(response, keys) {
+function pickArray<T = unknown>(response: any, keys: string[]): T[] {
   if (Array.isArray(response)) return response;
   if (!response || typeof response !== 'object') return [];
   for (const key of keys) {
@@ -19,48 +24,48 @@ function pickArray(response, keys) {
 }
 
 /** GET /stores → { stores: [...] } */
-export function normalizeStoreList(response) {
-  return pickArray(response, ['stores', 'items', 'data']);
+export function normalizeStoreList(response: any): Store[] {
+  return pickArray<Store>(response, ['stores', 'items', 'data']);
 }
 
 /** GET /stores/:id → store object or { store: {...} } */
-export function normalizeStore(response) {
+export function normalizeStore(response: any): Store | null {
   if (!response || typeof response !== 'object') return null;
   if (response.id && response.slug) return response;
   return response.store ?? response.data ?? null;
 }
 
-export function normalizeProductList(response) {
-  return pickArray(response, ['products', 'items', 'data']);
+export function normalizeProductList(response: any): Product[] {
+  return pickArray<Product>(response, ['products', 'items', 'data']);
 }
 
-export function normalizeOrderList(response) {
-  return pickArray(response, ['orders', 'items', 'data']);
+export function normalizeOrderList(response: any): Order[] {
+  return pickArray<Order>(response, ['orders', 'items', 'data']);
 }
 
-export function normalizeMembershipList(response) {
-  return pickArray(response, ['memberships', 'merchant_memberships', 'items', 'data']);
+export function normalizeMembershipList(response: any): Membership[] {
+  return pickArray<Membership>(response, ['memberships', 'merchant_memberships', 'items', 'data']);
 }
 
-export function normalizeOwnerList(response) {
+export function normalizeOwnerList(response: any) {
   return pickArray(response, ['owners', 'store_owners', 'items', 'data']);
 }
 
-export function findStoreBySlug(stores, slug) {
+export function findStoreBySlug(stores: any, slug: string): Store | null {
   const list = normalizeStoreList(stores);
   return list.find((s) => s.slug === slug) ?? null;
 }
 
-export function findStoreById(stores, id) {
+export function findStoreById(stores: any, id: string): Store | null {
   const list = normalizeStoreList(stores);
   return list.find((s) => s.id === id) ?? null;
 }
 
-export function getActiveStores(stores) {
+export function getActiveStores(stores: any): Store[] {
   return normalizeStoreList(stores).filter((s) => s.is_active !== false);
 }
 
 /** Store branding image from API (`image_url`). */
-export function getStoreImageUrl(store) {
+export function getStoreImageUrl(store: any) {
   return store?.image_url ?? store?.logo_url ?? store?.banner_url ?? null;
 }
