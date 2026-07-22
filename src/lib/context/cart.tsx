@@ -1,30 +1,32 @@
-import { createContext, useContext, useReducer, useEffect, useCallback, useMemo } from 'react';
-import {
-  loadCartFromStorage,
-  saveCartToStorage,
-  clearCartStorage,
-} from '@/lib/storage';
+import { useReducer, useEffect, useCallback, useMemo, type ReactNode } from 'react';
+import { loadCartFromStorage, saveCartToStorage, clearCartStorage } from '@/lib/storage';
 import { cartLineKey, computeVariantPrice } from '@/lib/validations/variantSchema';
-
-const CartContext = createContext(null);
+import { CartContext, type CartContextValue, type CartTotals } from './CartContext';
 
 const TAX_RATE = 0.16;
 const DELIVERY_FEE = 150;
 
-const initialState = {
+interface CartState {
+  storeId: string | null;
+  store: any;
+  items: any[];
+  isOpen: boolean;
+}
+
+const initialState: CartState = {
   storeId: null,
   store: null,
   items: [],
   isOpen: false,
 };
 
-function computeLineTotal(item) {
+function computeLineTotal(item: any) {
   const price = parseFloat(item.unit_price ?? item.price ?? 0);
   const qty = item.quantity ?? 1;
   return price * qty;
 }
 
-function cartTotals(items) {
+function cartTotals(items: any[]): CartTotals {
   const subtotal = items.reduce((sum, item) => sum + computeLineTotal(item), 0);
   const tax = Math.round(subtotal * TAX_RATE * 100) / 100;
   const delivery = items.length > 0 ? DELIVERY_FEE : 0;
@@ -33,7 +35,16 @@ function cartTotals(items) {
   return { subtotal, tax, delivery, total, itemCount };
 }
 
-function cartReducer(state, action) {
+type CartAction =
+  | { type: 'SET_STORE'; payload: { storeId: string; store: any; items?: any[] } }
+  | { type: 'ADD_ITEM'; payload: any }
+  | { type: 'UPDATE_QUANTITY'; payload: { lineId: string; quantity: number } }
+  | { type: 'REMOVE_ITEM'; payload: { lineId: string } }
+  | { type: 'CLEAR' }
+  | { type: 'TOGGLE_CART'; payload?: boolean }
+  | { type: 'CLOSE_CART' };
+
+function cartReducer(state: CartState, action: CartAction): CartState {
   switch (action.type) {
     case 'SET_STORE':
       return {
@@ -48,9 +59,7 @@ function cartReducer(state, action) {
       let items;
       if (existing) {
         items = state.items.map((i) =>
-          i.line_id === lineId
-            ? { ...i, quantity: i.quantity + action.payload.quantity }
-            : i,
+          i.line_id === lineId ? { ...i, quantity: i.quantity + action.payload.quantity } : i,
         );
       } else {
         items = [...state.items, action.payload];
@@ -59,11 +68,7 @@ function cartReducer(state, action) {
     }
     case 'UPDATE_QUANTITY': {
       const items = state.items
-        .map((i) =>
-          i.line_id === action.payload.lineId
-            ? { ...i, quantity: action.payload.quantity }
-            : i,
-        )
+        .map((i) => (i.line_id === action.payload.lineId ? { ...i, quantity: action.payload.quantity } : i))
         .filter((i) => i.quantity > 0);
       return { ...state, items };
     }
@@ -83,7 +88,7 @@ function cartReducer(state, action) {
   }
 }
 
-export function CartProvider({ children }) {
+export function CartProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(cartReducer, initialState);
 
   useEffect(() => {
@@ -92,7 +97,7 @@ export function CartProvider({ children }) {
     }
   }, [state.storeId, state.items]);
 
-  const initStore = useCallback((store) => {
+  const initStore = useCallback((store: any) => {
     const storeId = store.id;
     const saved = loadCartFromStorage(storeId);
     dispatch({
@@ -101,7 +106,7 @@ export function CartProvider({ children }) {
     });
   }, []);
 
-  const addItem = useCallback((product, quantity = 1, options = {}) => {
+  const addItem = useCallback((product: any, quantity = 1, options: Record<string, any> = {}) => {
     const { variant, variantId, attributes, unitPrice } = options;
     const price = unitPrice ?? computeVariantPrice(product.price, variant);
     const line_id = cartLineKey(product.id, variantId ?? variant?.id, attributes);
@@ -117,18 +122,16 @@ export function CartProvider({ children }) {
         price,
         image_url: product.image_url,
         quantity,
-        variant_label: attributes
-          ? Object.values(attributes).join(' / ')
-          : variant?.sku ?? null,
+        variant_label: attributes ? Object.values(attributes).join(' / ') : variant?.sku ?? null,
       },
     });
   }, []);
 
-  const updateQuantity = useCallback((lineId, quantity) => {
+  const updateQuantity = useCallback((lineId: string, quantity: number) => {
     dispatch({ type: 'UPDATE_QUANTITY', payload: { lineId, quantity } });
   }, []);
 
-  const removeItem = useCallback((lineId) => {
+  const removeItem = useCallback((lineId: string) => {
     dispatch({ type: 'REMOVE_ITEM', payload: { lineId } });
   }, []);
 
@@ -137,7 +140,7 @@ export function CartProvider({ children }) {
     dispatch({ type: 'CLEAR' });
   }, [state.storeId]);
 
-  const toggleCart = useCallback((open) => {
+  const toggleCart = useCallback((open?: boolean) => {
     dispatch({ type: 'TOGGLE_CART', payload: open });
   }, []);
 
@@ -148,7 +151,7 @@ export function CartProvider({ children }) {
   const totals = useMemo(() => cartTotals(state.items), [state.items]);
 
   const checkoutPayload = useCallback(
-    (customerPhone, notes = '', extras = {}) => ({
+    (customerPhone: string, notes = '', extras: Record<string, any> = {}) => ({
       customer_phone: customerPhone,
       notes,
       fulfillment_type: extras.fulfillment_type ?? 'self_pickup',
@@ -167,7 +170,7 @@ export function CartProvider({ children }) {
     [state.items],
   );
 
-  const value = useMemo(
+  const value = useMemo<CartContextValue>(
     () => ({
       store: state.store,
       storeId: state.storeId,
@@ -185,27 +188,8 @@ export function CartProvider({ children }) {
       taxRate: TAX_RATE,
       deliveryFee: DELIVERY_FEE,
     }),
-    [
-      state,
-      totals,
-      initStore,
-      addItem,
-      updateQuantity,
-      removeItem,
-      clearCart,
-      toggleCart,
-      closeCart,
-      checkoutPayload,
-    ],
+    [state, totals, initStore, addItem, updateQuantity, removeItem, clearCart, toggleCart, closeCart, checkoutPayload],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
-
-export function useCart() {
-  const ctx = useContext(CartContext);
-  if (!ctx) throw new Error('useCart must be used within CartProvider');
-  return ctx;
-}
-
-export default CartContext;

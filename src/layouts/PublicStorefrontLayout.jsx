@@ -1,5 +1,5 @@
 import { Outlet } from 'react-router-dom';
-import { CartProvider } from '../contexts/CartContext';
+import { CartProvider } from '@/lib/context/cart';
 
 /** Public storefront shell — cart context scoped to customer shopping. */
 export function PublicStorefrontLayout() {

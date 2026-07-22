@@ -1,7 +1,7 @@
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/lib/context/useAuth';
 import { BranchSelector } from '../../components/merchant/BranchSelector';
-import { useMarketplace } from '../../context/MarketplaceContext';
+import { useMarketplace } from '@/lib/context/useMarketplace';
 import { useMarketplaceCapabilities } from '../../hooks/useMarketplaceCapabilities';
 import { ProductVariantForm } from '../../components/variants/ProductVariantForm';
 import { ProductTable } from '../../components/portal/owner/OwnerPanels';

@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
-import { useCart } from '../contexts/CartContext';
+import { useCart } from '@/lib/context/useCart';
 
 import { storefrontApi } from '@/lib/api/services';
 

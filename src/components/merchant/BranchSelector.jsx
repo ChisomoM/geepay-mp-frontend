@@ -1,4 +1,4 @@
-import { useMarketplace } from '../../context/MarketplaceContext';
+import { useMarketplace } from '@/lib/context/useMarketplace';
 import { useMarketplaceCapabilities } from '../../hooks/useMarketplaceCapabilities';
 
 export function BranchSelector({ className = '' }) {

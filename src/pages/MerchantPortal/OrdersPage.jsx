@@ -2,8 +2,8 @@ import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/lib/context/useAuth';
 import { BranchSelector, StoreCategoryBadge } from '../../components/merchant/BranchSelector';
 import { OrderWorkflowBoard } from '../../components/merchant/OrderWorkflowBoard';
-import { RealtimeOrderProvider } from '../../context/RealtimeOrderContext';
-import { useMarketplace } from '../../context/MarketplaceContext';
+import { RealtimeOrderProvider } from '@/lib/context/realtime-order';
+import { useMarketplace } from '@/lib/context/useMarketplace';
 
 function OrdersContent() {
   const { selectedStoreId } = useMarketplace();

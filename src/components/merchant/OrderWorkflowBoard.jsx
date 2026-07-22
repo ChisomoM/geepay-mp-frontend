@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { ownerApi } from '@/lib/api/services';
-import { useRealtimeOrders } from '../../context/RealtimeOrderContext';
-import { useMarketplace } from '../../context/MarketplaceContext';
+import { useRealtimeOrders } from '@/lib/context/useRealtimeOrder';
+import { useMarketplace } from '@/lib/context/useMarketplace';
 import { useMarketplaceCapabilities } from '../../hooks/useMarketplaceCapabilities';
 import { FoodOrderKanban } from '../orders/FoodOrderKanban';
 import { OrderKanban } from '../portal/owner/OwnerPanels';

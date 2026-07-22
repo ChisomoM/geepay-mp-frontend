@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { useCart } from '../contexts/CartContext';
+import { useCart } from '@/lib/context/useCart';
 import { storefrontApi } from '@/lib/api/services';
 import { resolveStoreSlug } from '@/lib/storeRouting';
 import { useAsync } from '../hooks/useAsync';

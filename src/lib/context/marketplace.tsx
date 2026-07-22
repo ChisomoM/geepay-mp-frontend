@@ -1,15 +1,15 @@
-import { createContext, useContext, useState, useCallback, useMemo, useEffect } from 'react';
+import { useState, useCallback, useMemo, useEffect, type ReactNode } from 'react';
 import { ownerApi, merchantApi, normalizeMembershipsResponse } from '@/lib/api/services';
 import { normalizeStoreList } from '@/lib/normalizeApi';
+import { MarketplaceContext, type MarketplaceContextValue } from './MarketplaceContext';
+import { useMarketplace } from './useMarketplace';
 
-const MarketplaceContext = createContext(null);
-
-export function MarketplaceProvider({ children }) {
-  const [stores, setStores] = useState([]);
-  const [memberships, setMemberships] = useState([]);
-  const [selectedStoreId, setSelectedStoreId] = useState(null);
+export function MarketplaceProvider({ children }: { children: ReactNode }) {
+  const [stores, setStores] = useState<any[]>([]);
+  const [memberships, setMemberships] = useState<any[]>([]);
+  const [selectedStoreId, setSelectedStoreId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<unknown>(null);
 
   const loadStores = useCallback(async () => {
     setLoading(true);
@@ -46,7 +46,7 @@ export function MarketplaceProvider({ children }) {
     return memberships.find((m) => m.merchant_id === selectedStore.merchant_id) ?? memberships[0] ?? null;
   }, [memberships, selectedStore]);
 
-  const value = useMemo(
+  const value = useMemo<MarketplaceContextValue>(
     () => ({
       stores,
       memberships,
@@ -62,18 +62,10 @@ export function MarketplaceProvider({ children }) {
     [stores, memberships, selectedStore, selectedStoreId, selectedMembership, loading, error, loadStores],
   );
 
-  return (
-    <MarketplaceContext.Provider value={value}>{children}</MarketplaceContext.Provider>
-  );
+  return <MarketplaceContext.Provider value={value}>{children}</MarketplaceContext.Provider>;
 }
 
-export function useMarketplace() {
-  const ctx = useContext(MarketplaceContext);
-  if (!ctx) throw new Error('useMarketplace must be used within MarketplaceProvider');
-  return ctx;
-}
-
-export function MarketplaceBootstrap({ children }) {
+export function MarketplaceBootstrap({ children }: { children: ReactNode }) {
   const { refreshStores, stores } = useMarketplace();
 
   useEffect(() => {
@@ -82,5 +74,3 @@ export function MarketplaceBootstrap({ children }) {
 
   return children;
 }
-
-export default MarketplaceContext;

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { getStoreImageUrl } from '@/lib/normalizeApi';
 import { useState } from 'react';
-import { useCart } from '../../../contexts/CartContext';
+import { useCart } from '@/lib/context/useCart';
 const NAV_LINKS = [
   { label: 'Shop', href: '#shop' },
   { label: 'Bestsellers', href: '#bestsellers' },

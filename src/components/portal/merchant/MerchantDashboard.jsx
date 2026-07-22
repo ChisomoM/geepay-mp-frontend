@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { useMarketplace } from '../../../context/MarketplaceContext';
+import { useMarketplace } from '@/lib/context/useMarketplace';
 import { useAsync } from '../../../hooks/useAsync';
 import { ownerApi } from '@/lib/api/services';
 import { formatCurrency } from '@/lib/utils';

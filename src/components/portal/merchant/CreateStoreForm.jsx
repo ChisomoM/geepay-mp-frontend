@@ -6,7 +6,7 @@ import { DEFAULT_CURRENCY } from '@/lib/locale';
 import { CURRENCY_OPTIONS } from '../../onboarding/onboardingConfig';
 import { FormField, SelectField } from '../../onboarding/OnboardingFields';
 import { ErrorState } from '../../common/ErrorState';
-import { useMarketplace } from '../../../context/MarketplaceContext';
+import { useMarketplace } from '@/lib/context/useMarketplace';
 import { useAsync } from '../../../hooks/useAsync';
 import {
   FALLBACK_STORE_TYPES,

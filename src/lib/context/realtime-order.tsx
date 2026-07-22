@@ -1,22 +1,14 @@
-import {
-  createContext,
-  useContext,
-  useState,
-  useCallback,
-  useRef,
-  useEffect,
-  useMemo,
-} from 'react';
+import { useState, useCallback, useRef, useEffect, useMemo, type ReactNode } from 'react';
 import { ownerApi, normalizeOrdersResponse } from '@/lib/api/services';
+import { RealtimeOrderContext, type RealtimeOrderContextValue } from './RealtimeOrderContext';
 
 const POLL_MS = 5000;
 const ALERT_STATUSES = new Set(['pending_payment', 'paid']);
 
-const RealtimeOrderContext = createContext(null);
-
 function playAlertTone() {
   try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const AudioCtx = (window as any).AudioContext || (window as any).webkitAudioContext;
+    const ctx = new AudioCtx();
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.connect(gain);
@@ -31,13 +23,21 @@ function playAlertTone() {
   }
 }
 
-export function RealtimeOrderProvider({ children, storeId, enabled = true }) {
-  const [orders, setOrders] = useState([]);
+export function RealtimeOrderProvider({
+  children,
+  storeId,
+  enabled = true,
+}: {
+  children: ReactNode;
+  storeId: string | null | undefined;
+  enabled?: boolean;
+}) {
+  const [orders, setOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<unknown>(null);
   const [soundEnabled, setSoundEnabled] = useState(true);
-  const knownIdsRef = useRef(new Set());
-  const alertLoopRef = useRef(null);
+  const knownIdsRef = useRef(new Set<string>());
+  const alertLoopRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const stopAlertLoop = useCallback(() => {
     if (alertLoopRef.current) {
@@ -60,9 +60,9 @@ export function RealtimeOrderProvider({ children, storeId, enabled = true }) {
       const list = normalizeOrdersResponse(data);
       setOrders(list);
 
-      const alertOrders = list.filter((o) => ALERT_STATUSES.has(o.status ?? 'pending_payment'));
-      const hasNew = alertOrders.some((o) => !knownIdsRef.current.has(o.id));
-      alertOrders.forEach((o) => knownIdsRef.current.add(o.id));
+      const alertOrders = list.filter((o: any) => ALERT_STATUSES.has(o.status ?? 'pending_payment'));
+      const hasNew = alertOrders.some((o: any) => !knownIdsRef.current.has(o.id));
+      alertOrders.forEach((o: any) => knownIdsRef.current.add(o.id));
 
       if (hasNew && soundEnabled) startAlertLoop();
       if (!alertOrders.length) stopAlertLoop();
@@ -89,7 +89,7 @@ export function RealtimeOrderProvider({ children, storeId, enabled = true }) {
     stopAlertLoop();
   }, [stopAlertLoop]);
 
-  const value = useMemo(
+  const value = useMemo<RealtimeOrderContextValue>(
     () => ({
       orders,
       loading,
@@ -103,15 +103,5 @@ export function RealtimeOrderProvider({ children, storeId, enabled = true }) {
     [orders, loading, error, soundEnabled, fetchOrders, acknowledgeAlerts],
   );
 
-  return (
-    <RealtimeOrderContext.Provider value={value}>{children}</RealtimeOrderContext.Provider>
-  );
+  return <RealtimeOrderContext.Provider value={value}>{children}</RealtimeOrderContext.Provider>;
 }
-
-export function useRealtimeOrders() {
-  const ctx = useContext(RealtimeOrderContext);
-  if (!ctx) throw new Error('useRealtimeOrders must be used within RealtimeOrderProvider');
-  return ctx;
-}
-
-export default RealtimeOrderContext;

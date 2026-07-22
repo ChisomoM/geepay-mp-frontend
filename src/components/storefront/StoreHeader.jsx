@@ -1,4 +1,4 @@
-import { useCart } from '../../contexts/CartContext';
+import { useCart } from '@/lib/context/useCart';
 import { formatCurrency } from '@/lib/utils';
 
 export function StoreHeader({ store, brandColor }) {
