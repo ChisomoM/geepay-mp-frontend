@@ -1,0 +1,87 @@
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { ProtectedRoute } from './components/common/ProtectedRoute';
+import { PortalDashboardLayout } from './layouts/PortalDashboardLayout';
+import { PublicStorefrontLayout } from './layouts/PublicStorefrontLayout';
+import { MarketplaceProvider, MarketplaceBootstrap } from './context/MarketplaceContext';
+
+import StorefrontPage from './pages/StorefrontPage';
+import CheckoutPage from './pages/CheckoutPage';
+import PortalLoginPage from './pages/PortalLoginPage';
+import PortalHomePage from './pages/PortalHomePage';
+import MerchantSelfRegisterPage from './pages/Auth/MerchantSelfRegisterPage';
+
+import AdminDashboardPage from './pages/portal/AdminDashboardPage';
+import AdminStoresPage from './pages/portal/AdminStoresPage';
+import AdminKycPage from './pages/AdminPortal/KycPage';
+import AdminMerchantOnboardPage from './pages/AdminPortal/MerchantOnboardPage';
+import PlatformAdminCreatePage from './pages/AdminPortal/PlatformAdminCreatePage';
+
+import OwnerDashboardPage from './pages/portal/OwnerDashboardPage';
+import MerchantProductsPage from './pages/MerchantPortal/ProductsPage';
+import MerchantOrdersPage from './pages/MerchantPortal/OrdersPage';
+import MerchantAddBusinessPage from './pages/MerchantPortal/AddBusinessPage';
+import MerchantStoresPage from './pages/MerchantPortal/StoresPage';
+import MerchantAddStorePage from './pages/MerchantPortal/AddStorePage';
+
+import CustomerLedgerPage from './pages/CustomerPortal/LedgerPage';
+
+const MERCHANT_ROLES = ['merchant', 'store_owner'];
+
+export default function App() {
+  return (
+    <Routes>
+      <Route element={<PublicStorefrontLayout />}>
+        <Route path="/" element={<StorefrontPage />} />
+        <Route path="/checkout" element={<CheckoutPage />} />
+        <Route path="/store/:store_slug" element={<StorefrontPage />} />
+        <Route path="/store/:store_slug/checkout" element={<CheckoutPage />} />
+      </Route>
+
+      <Route path="/login" element={<PortalLoginPage />} />
+      <Route path="/portal/login" element={<PortalLoginPage />} />
+      <Route path="/register/merchant" element={<MerchantSelfRegisterPage />} />
+
+      <Route
+        path="/account/ledger"
+        element={
+          <ProtectedRoute roles={['customer']}>
+            <CustomerLedgerPage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/portal"
+        element={
+          <ProtectedRoute>
+            <MarketplaceProvider>
+              <MarketplaceBootstrap>
+                <PortalDashboardLayout />
+              </MarketplaceBootstrap>
+            </MarketplaceProvider>
+          </ProtectedRoute>
+        }
+      >
+        <Route index element={<PortalHomePage />} />
+
+        <Route path="admin" element={<ProtectedRoute roles={['system_admin']}><AdminDashboardPage /></ProtectedRoute>} />
+        <Route path="admin/kyc" element={<ProtectedRoute roles={['system_admin']}><AdminKycPage /></ProtectedRoute>} />
+        <Route path="admin/merchants/new" element={<ProtectedRoute roles={['system_admin']}><AdminMerchantOnboardPage /></ProtectedRoute>} />
+        <Route path="admin/admins/new" element={<ProtectedRoute roles={['system_admin']}><PlatformAdminCreatePage /></ProtectedRoute>} />
+        <Route path="admin/stores" element={<ProtectedRoute roles={['system_admin']}><AdminStoresPage /></ProtectedRoute>} />
+
+        <Route path="owner" element={<ProtectedRoute roles={MERCHANT_ROLES}><OwnerDashboardPage /></ProtectedRoute>} />
+        <Route path="owner/stores" element={<ProtectedRoute roles={MERCHANT_ROLES}><MerchantStoresPage /></ProtectedRoute>} />
+        <Route path="owner/stores/new" element={<ProtectedRoute roles={MERCHANT_ROLES}><MerchantAddStorePage /></ProtectedRoute>} />
+        <Route path="owner/products" element={<ProtectedRoute roles={MERCHANT_ROLES}><MerchantProductsPage /></ProtectedRoute>} />
+        <Route path="owner/orders" element={<ProtectedRoute roles={MERCHANT_ROLES}><MerchantOrdersPage /></ProtectedRoute>} />
+        <Route path="owner/businesses/new" element={<ProtectedRoute roles={MERCHANT_ROLES}><MerchantAddBusinessPage /></ProtectedRoute>} />
+
+        {/* Legacy redirect */}
+        <Route path="admin/owners" element={<Navigate to="/portal/admin/merchants/new" replace />} />
+      </Route>
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}

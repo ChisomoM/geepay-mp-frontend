@@ -1,0 +1,122 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+
+  --color-cream: #f7f4ef;
+  --color-cream-dark: #ede8df;
+  --color-sage: #e4ebe0;
+  --color-sage-light: #f0f4ed;
+  --color-forest: #1e3d32;
+  --color-forest-dark: #152a22;
+  --color-forest-muted: #3d5c50;
+  --color-charcoal: #1a1a1a;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-cream);
+  color: var(--color-charcoal);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-serif {
+  font-family: var(--font-serif);
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes slide-in {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+.cart-slide-over {
+  animation: slide-in 0.25s ease-out;
+}
+
+.glass-panel {
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.auth-brand-panel {
+  background-color: var(--color-forest-dark);
+}
+
+.auth-brand-glow {
+  background:
+    radial-gradient(ellipse 80% 60% at 100% 50%, rgba(61, 92, 80, 0.55) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 40% at 20% 80%, rgba(30, 61, 50, 0.4) 0%, transparent 60%);
+}
+
+.auth-sign-in-btn {
+  background: linear-gradient(135deg, var(--color-forest) 0%, var(--color-forest-muted) 100%);
+}
+
+.auth-sign-in-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--color-forest-muted) 0%, var(--color-forest) 100%);
+}
+
+.chart-bar-striped {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--color-forest-muted) 0,
+    var(--color-forest-muted) 4px,
+    var(--color-sage) 4px,
+    var(--color-sage) 8px
+  );
+}
+
+.dashboard-card {
+  border-radius: 1rem;
+  border: 1px solid var(--color-cream-dark);
+  background: #fff;
+  padding: 1.25rem;
+  box-shadow: 0 1px 3px rgba(30, 61, 50, 0.06), 0 1px 2px rgba(30, 61, 50, 0.04);
+}
+
+.store-card-visual {
+  min-height: 9.5rem;
+  box-shadow: 0 4px 14px rgba(21, 42, 34, 0.25);
+}
+
+.field-input {
+  width: 100%;
+  border-radius: 0.5rem;
+  border: 1px solid var(--color-cream-dark);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+.field-input:focus {
+  border-color: var(--color-forest);
+  outline: none;
+  box-shadow: 0 0 0 1px var(--color-forest);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+  .cart-slide-over { animation: none; }
+}

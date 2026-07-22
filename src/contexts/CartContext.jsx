@@ -1,0 +1,211 @@
+import { createContext, useContext, useReducer, useEffect, useCallback, useMemo } from 'react';
+import {
+  loadCartFromStorage,
+  saveCartToStorage,
+  clearCartStorage,
+} from '../utils/storage';
+import { cartLineKey, computeVariantPrice } from '../utils/variantSchema';
+
+const CartContext = createContext(null);
+
+const TAX_RATE = 0.16;
+const DELIVERY_FEE = 150;
+
+const initialState = {
+  storeId: null,
+  store: null,
+  items: [],
+  isOpen: false,
+};
+
+function computeLineTotal(item) {
+  const price = parseFloat(item.unit_price ?? item.price ?? 0);
+  const qty = item.quantity ?? 1;
+  return price * qty;
+}
+
+function cartTotals(items) {
+  const subtotal = items.reduce((sum, item) => sum + computeLineTotal(item), 0);
+  const tax = Math.round(subtotal * TAX_RATE * 100) / 100;
+  const delivery = items.length > 0 ? DELIVERY_FEE : 0;
+  const total = Math.round((subtotal + tax + delivery) * 100) / 100;
+  const itemCount = items.reduce((sum, item) => sum + (item.quantity ?? 1), 0);
+  return { subtotal, tax, delivery, total, itemCount };
+}
+
+function cartReducer(state, action) {
+  switch (action.type) {
+    case 'SET_STORE':
+      return {
+        ...state,
+        storeId: action.payload.storeId,
+        store: action.payload.store,
+        items: action.payload.items ?? [],
+      };
+    case 'ADD_ITEM': {
+      const lineId = action.payload.line_id;
+      const existing = state.items.find((i) => i.line_id === lineId);
+      let items;
+      if (existing) {
+        items = state.items.map((i) =>
+          i.line_id === lineId
+            ? { ...i, quantity: i.quantity + action.payload.quantity }
+            : i,
+        );
+      } else {
+        items = [...state.items, action.payload];
+      }
+      return { ...state, items, isOpen: true };
+    }
+    case 'UPDATE_QUANTITY': {
+      const items = state.items
+        .map((i) =>
+          i.line_id === action.payload.lineId
+            ? { ...i, quantity: action.payload.quantity }
+            : i,
+        )
+        .filter((i) => i.quantity > 0);
+      return { ...state, items };
+    }
+    case 'REMOVE_ITEM':
+      return {
+        ...state,
+        items: state.items.filter((i) => i.line_id !== action.payload.lineId),
+      };
+    case 'CLEAR':
+      return { ...state, items: [] };
+    case 'TOGGLE_CART':
+      return { ...state, isOpen: action.payload ?? !state.isOpen };
+    case 'CLOSE_CART':
+      return { ...state, isOpen: false };
+    default:
+      return state;
+  }
+}
+
+export function CartProvider({ children }) {
+  const [state, dispatch] = useReducer(cartReducer, initialState);
+
+  useEffect(() => {
+    if (state.storeId) {
+      saveCartToStorage(state.storeId, state.items);
+    }
+  }, [state.storeId, state.items]);
+
+  const initStore = useCallback((store) => {
+    const storeId = store.id;
+    const saved = loadCartFromStorage(storeId);
+    dispatch({
+      type: 'SET_STORE',
+      payload: { storeId, store, items: saved },
+    });
+  }, []);
+
+  const addItem = useCallback((product, quantity = 1, options = {}) => {
+    const { variant, variantId, attributes, unitPrice } = options;
+    const price = unitPrice ?? computeVariantPrice(product.price, variant);
+    const line_id = cartLineKey(product.id, variantId ?? variant?.id, attributes);
+    dispatch({
+      type: 'ADD_ITEM',
+      payload: {
+        line_id,
+        product_id: product.id,
+        variant_id: variantId ?? variant?.id ?? null,
+        attributes: attributes ?? variant?.attributes ?? {},
+        name: product.name,
+        unit_price: price,
+        price,
+        image_url: product.image_url,
+        quantity,
+        variant_label: attributes
+          ? Object.values(attributes).join(' / ')
+          : variant?.sku ?? null,
+      },
+    });
+  }, []);
+
+  const updateQuantity = useCallback((lineId, quantity) => {
+    dispatch({ type: 'UPDATE_QUANTITY', payload: { lineId, quantity } });
+  }, []);
+
+  const removeItem = useCallback((lineId) => {
+    dispatch({ type: 'REMOVE_ITEM', payload: { lineId } });
+  }, []);
+
+  const clearCart = useCallback(() => {
+    if (state.storeId) clearCartStorage(state.storeId);
+    dispatch({ type: 'CLEAR' });
+  }, [state.storeId]);
+
+  const toggleCart = useCallback((open) => {
+    dispatch({ type: 'TOGGLE_CART', payload: open });
+  }, []);
+
+  const closeCart = useCallback(() => {
+    dispatch({ type: 'CLOSE_CART' });
+  }, []);
+
+  const totals = useMemo(() => cartTotals(state.items), [state.items]);
+
+  const checkoutPayload = useCallback(
+    (customerPhone, notes = '', extras = {}) => ({
+      customer_phone: customerPhone,
+      notes,
+      fulfillment_type: extras.fulfillment_type ?? 'self_pickup',
+      payment_method: extras.payment_method ?? 'mobile_money',
+      delivery_address: extras.delivery_address,
+      delivery_latitude: extras.delivery_latitude,
+      delivery_longitude: extras.delivery_longitude,
+      scheduled_date: extras.scheduled_date,
+      scheduled_time: extras.scheduled_time,
+      items: state.items.map((i) => ({
+        product_id: i.product_id,
+        variant_id: i.variant_id ?? undefined,
+        quantity: i.quantity,
+      })),
+    }),
+    [state.items],
+  );
+
+  const value = useMemo(
+    () => ({
+      store: state.store,
+      storeId: state.storeId,
+      items: state.items,
+      isOpen: state.isOpen,
+      totals,
+      initStore,
+      addItem,
+      updateQuantity,
+      removeItem,
+      clearCart,
+      toggleCart,
+      closeCart,
+      checkoutPayload,
+      taxRate: TAX_RATE,
+      deliveryFee: DELIVERY_FEE,
+    }),
+    [
+      state,
+      totals,
+      initStore,
+      addItem,
+      updateQuantity,
+      removeItem,
+      clearCart,
+      toggleCart,
+      closeCart,
+      checkoutPayload,
+    ],
+  );
+
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+}
+
+export function useCart() {
+  const ctx = useContext(CartContext);
+  if (!ctx) throw new Error('useCart must be used within CartProvider');
+  return ctx;
+}
+
+export default CartContext;

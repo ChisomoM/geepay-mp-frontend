@@ -1,0 +1,122 @@
+import { Link } from 'react-router-dom';
+import { useCart } from '../../contexts/CartContext';
+import { formatCurrency } from '../../utils/format';
+import { storeCheckoutPath } from '../../utils/storeRouting';
+
+export function CartSlideOver({ storeSlugParam, brandColor, currency }) {
+  const {
+    items,
+    isOpen,
+    closeCart,
+    updateQuantity,
+    removeItem,
+    totals,
+  } = useCart();
+
+  const checkoutPath = storeCheckoutPath(storeSlugParam);
+
+  if (!isOpen) return null;
+
+  return (
+    <>
+      <div
+        className="fixed inset-0 z-40 bg-forest-dark/40 backdrop-blur-sm"
+        onClick={closeCart}
+        aria-hidden="true"
+      />
+      <aside
+        className="cart-slide-over fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col bg-cream shadow-2xl"
+        role="dialog"
+        aria-label="Shopping cart"
+      >
+        <div className="flex items-center justify-between border-b border-cream-dark px-5 py-5">
+          <h2 className="font-serif text-xl text-forest">Your Cart</h2>
+          <button
+            type="button"
+            onClick={closeCart}
+            className="rounded-full p-2 text-forest-muted transition hover:bg-sage"
+            aria-label="Close cart"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-5 py-3">
+          {items.length === 0 ? (
+            <p className="py-16 text-center text-forest-muted">Your cart is empty.</p>
+          ) : (
+            <ul className="divide-y divide-cream-dark">
+              {items.map((item) => (
+                <li key={item.line_id ?? item.product_id} className="flex gap-3 py-4">
+                  <div className="flex-1">
+                    <p className="text-sm font-medium text-charcoal">{item.name}</p>
+                    {item.variant_label && (
+                      <p className="text-xs text-forest-muted">{item.variant_label}</p>
+                    )}
+                    <p className="text-sm text-forest-muted">
+                      {formatCurrency(item.unit_price ?? item.price, currency)}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => updateQuantity(item.line_id ?? item.product_id, item.quantity - 1)}
+                      className="flex h-7 w-7 items-center justify-center rounded-full border border-cream-dark text-sm text-forest"
+                      aria-label="Decrease quantity"
+                    >
+                      −
+                    </button>
+                    <span className="w-6 text-center text-sm">{item.quantity}</span>
+                    <button
+                      type="button"
+                      onClick={() => updateQuantity(item.line_id ?? item.product_id, item.quantity + 1)}
+                      className="flex h-7 w-7 items-center justify-center rounded-full border border-cream-dark text-sm text-forest"
+                      aria-label="Increase quantity"
+                    >
+                      +
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => removeItem(item.line_id ?? item.product_id)}
+                      className="ml-1 text-xs text-red-600 hover:underline"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        {items.length > 0 && (
+          <div className="border-t border-cream-dark px-5 py-5">
+            <div className="mb-1 flex justify-between text-sm text-forest-muted">
+              <span>Subtotal</span>
+              <span>{formatCurrency(totals.subtotal, currency)}</span>
+            </div>
+            <div className="mb-1 flex justify-between text-sm text-forest-muted">
+              <span>Delivery est.</span>
+              <span>{formatCurrency(totals.delivery, currency)}</span>
+            </div>
+            <div className="mb-3 flex justify-between text-sm text-forest-muted">
+              <span>Tax (16%)</span>
+              <span>{formatCurrency(totals.tax, currency)}</span>
+            </div>
+            <div className="mb-5 flex justify-between text-base font-bold text-charcoal">
+              <span>Total</span>
+              <span style={{ color: brandColor }}>{formatCurrency(totals.total, currency)}</span>
+            </div>
+            <Link
+              to={checkoutPath}
+              onClick={closeCart}
+              className="block w-full rounded-full bg-forest py-3.5 text-center text-sm font-semibold text-white transition hover:bg-forest-dark active:scale-[0.98]"
+            >
+              Proceed to Checkout
+            </Link>
+          </div>
+        )}
+      </aside>
+    </>
+  );
+}
