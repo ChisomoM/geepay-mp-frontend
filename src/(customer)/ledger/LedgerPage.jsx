@@ -1,10 +1,10 @@
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/lib/context/useAuth';
-import { useFetchWrapper } from '../../hooks/useFetchWrapper';
+import { useFetchWrapper } from '@/hooks/useFetchWrapper';
 import { customerApi } from '@/lib/api/services';
 import { formatCurrency } from '@/lib/utils';
-import { ErrorState } from '../../components/common/ErrorState';
-import { TableSkeleton } from '../../components/common/Skeleton';
+import { ErrorState } from '@/components/common/ErrorState';
+import { TableSkeleton } from '@/components/common/Skeleton';
 import { STATUS_LABELS } from '@/lib/workflows';
 import { DEFAULT_LOCALE } from '@/lib/locale';
 

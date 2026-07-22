@@ -6,22 +6,22 @@ import { useCart } from '@/lib/context/useCart';
 
 import { storefrontApi } from '@/lib/api/services';
 
-import { useAsync } from '../hooks/useAsync';
-import { useMarketplaceCapabilities } from '../hooks/useMarketplaceCapabilities';
+import { useAsync } from '@/hooks/useAsync';
+import { useMarketplaceCapabilities } from '@/hooks/useMarketplaceCapabilities';
 
 import { getStoreTheme } from '@/lib/utils';
 import { DEFAULT_CURRENCY, DEFAULT_PHONE_PLACEHOLDER } from '@/lib/locale';
 
 import { resolveStoreSlug, storeHomePath } from '@/lib/storeRouting';
 
-import { CheckoutSummary } from '../components/storefront/CheckoutSummary';
+import { CheckoutSummary } from '@/components/storefront/CheckoutSummary';
 
-import { PaymentQR } from '../components/storefront/PaymentQR';
-import { ServiceBookingCalendar } from '../components/scheduling/ServiceBookingCalendar';
+import { PaymentQR } from '@/components/storefront/PaymentQR';
+import { ServiceBookingCalendar } from '@/components/scheduling/ServiceBookingCalendar';
 
-import { ErrorState } from '../components/common/ErrorState';
+import { ErrorState } from '@/components/common/ErrorState';
 
-import { Skeleton } from '../components/common/Skeleton';
+import { Skeleton } from '@/components/common/Skeleton';
 
 
 

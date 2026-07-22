@@ -4,11 +4,11 @@ import { PortalDashboardLayout } from './layouts/PortalDashboardLayout';
 import { PublicStorefrontLayout } from './layouts/PublicStorefrontLayout';
 import { MarketplaceProvider, MarketplaceBootstrap } from '@/lib/context/marketplace';
 
-import StorefrontPage from './pages/StorefrontPage';
-import CheckoutPage from './pages/CheckoutPage';
-import PortalLoginPage from './pages/PortalLoginPage';
-import PortalHomePage from './pages/PortalHomePage';
-import MerchantSelfRegisterPage from './pages/Auth/MerchantSelfRegisterPage';
+import StorefrontPage from '@/(public)/storefront/StorefrontPage';
+import CheckoutPage from '@/(public)/checkout/CheckoutPage';
+import PortalLoginPage from '@/(public)/login/PortalLoginPage';
+import PortalHomePage from './components/portal/PortalHomePage';
+import MerchantSelfRegisterPage from '@/(public)/register/MerchantSelfRegisterPage';
 
 import AdminDashboardPage from '@/(admin)/dashboard/AdminDashboardPage';
 import AdminStoresPage from '@/(admin)/stores/AdminStoresPage';
@@ -23,7 +23,7 @@ import MerchantAddBusinessPage from '@/(owner)/businesses/AddBusinessPage';
 import MerchantStoresPage from '@/(owner)/stores/StoresPage';
 import MerchantAddStorePage from '@/(owner)/stores/AddStorePage';
 
-import CustomerLedgerPage from './pages/CustomerPortal/LedgerPage';
+import CustomerLedgerPage from '@/(customer)/ledger/LedgerPage';
 
 const MERCHANT_ROLES = ['merchant', 'store_owner'];
 
