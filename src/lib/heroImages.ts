@@ -1,19 +1,17 @@
 import { getStoreImageUrl } from '@/lib/normalizeApi';
 
-const modules = import.meta.glob('../img/*.{png,jpg,jpeg,webp,gif}', {
-  eager: true,
-  import: 'default',
-});
-
-/** Local hero slide URLs, sorted for stable order. */
-export const HERO_IMAGES = Object.keys(modules)
-  .sort()
-  .map((path) => modules[path]);
+/** Local hero slide URLs, served from public/images/hero/. */
+export const HERO_IMAGES = [
+  '/images/hero/02383b52329935.590c9ed0a562a.png',
+  '/images/hero/57a0c9248396485.69f0aabc6f009.png',
+  '/images/hero/9916a1248576699.69f8445da25a0.png',
+  '/images/hero/f0426473184755.5c00de8de0ccb.png',
+];
 
 export const DEFAULT_HERO_FALLBACK =
   'https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=1600&q=80';
 
-export function buildHeroSlides(store) {
+export function buildHeroSlides(store: any) {
   const storeImage = getStoreImageUrl(store);
   const local = [...HERO_IMAGES];
 

@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { ProtectedRoute } from '@/lib/ProtectedRoute';
+import type { AccountType } from '@/types/auth';
 import { PortalDashboardLayout } from './layouts/PortalDashboardLayout';
 import { PublicStorefrontLayout } from './layouts/PublicStorefrontLayout';
 import { MarketplaceProvider, MarketplaceBootstrap } from '@/lib/context/marketplace';
@@ -25,7 +26,7 @@ import MerchantAddStorePage from '@/(owner)/stores/AddStorePage';
 
 import CustomerLedgerPage from '@/(customer)/ledger/LedgerPage';
 
-const MERCHANT_ROLES = ['merchant', 'store_owner'];
+const MERCHANT_ROLES: AccountType[] = ['merchant', 'store_owner'];
 
 export default function App() {
   return (
