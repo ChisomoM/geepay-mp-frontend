@@ -2,12 +2,12 @@ import { useCallback } from 'react';
 import { ownerApi } from '@/lib/api/services';
 import { useRealtimeOrders } from '@/lib/context/useRealtimeOrder';
 import { useMarketplace } from '@/lib/context/useMarketplace';
-import { useMarketplaceCapabilities } from '../../hooks/useMarketplaceCapabilities';
-import { FoodOrderKanban } from '../orders/FoodOrderKanban';
-import { OrderKanban } from '../portal/owner/OwnerPanels';
+import { useMarketplaceCapabilities } from '@/hooks/useMarketplaceCapabilities';
+import { FoodOrderKanban } from './FoodOrderKanban';
+import { OrderKanban } from '../dashboard/OwnerPanels';
 import { Button } from '@/components/ui/button';
-import { ErrorState } from '../common/ErrorState';
-import { TableSkeleton } from '../common/Skeleton';
+import { ErrorState } from '@/components/common/ErrorState';
+import { TableSkeleton } from '@/components/common/Skeleton';
 
 export function OrderWorkflowBoard() {
   const { selectedStore, selectedStoreId } = useMarketplace();

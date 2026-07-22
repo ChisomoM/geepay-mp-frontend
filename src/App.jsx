@@ -16,12 +16,12 @@ import AdminKycPage from '@/(admin)/kyc/KycPage';
 import AdminMerchantOnboardPage from '@/(admin)/merchants-onboarding/MerchantOnboardPage';
 import PlatformAdminCreatePage from '@/(admin)/platform-admins/PlatformAdminCreatePage';
 
-import OwnerDashboardPage from './pages/portal/OwnerDashboardPage';
-import MerchantProductsPage from './pages/MerchantPortal/ProductsPage';
-import MerchantOrdersPage from './pages/MerchantPortal/OrdersPage';
-import MerchantAddBusinessPage from './pages/MerchantPortal/AddBusinessPage';
-import MerchantStoresPage from './pages/MerchantPortal/StoresPage';
-import MerchantAddStorePage from './pages/MerchantPortal/AddStorePage';
+import OwnerDashboardPage from '@/(owner)/dashboard/OwnerDashboardPage';
+import MerchantProductsPage from '@/(owner)/products/ProductsPage';
+import MerchantOrdersPage from '@/(owner)/orders/OrdersPage';
+import MerchantAddBusinessPage from '@/(owner)/businesses/AddBusinessPage';
+import MerchantStoresPage from '@/(owner)/stores/StoresPage';
+import MerchantAddStorePage from '@/(owner)/stores/AddStorePage';
 
 import CustomerLedgerPage from './pages/CustomerPortal/LedgerPage';
 

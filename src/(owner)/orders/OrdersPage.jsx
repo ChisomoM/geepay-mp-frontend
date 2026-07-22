@@ -1,7 +1,7 @@
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/lib/context/useAuth';
-import { BranchSelector, StoreCategoryBadge } from '../../components/merchant/BranchSelector';
-import { OrderWorkflowBoard } from '../../components/merchant/OrderWorkflowBoard';
+import { BranchSelector, StoreCategoryBadge } from '../stores/BranchSelector';
+import { OrderWorkflowBoard } from './OrderWorkflowBoard';
 import { RealtimeOrderProvider } from '@/lib/context/realtime-order';
 import { useMarketplace } from '@/lib/context/useMarketplace';
 

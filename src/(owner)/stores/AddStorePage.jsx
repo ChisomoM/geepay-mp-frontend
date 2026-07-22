@@ -1,6 +1,6 @@
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/lib/context/useAuth';
-import { CreateStoreForm } from '../../components/portal/merchant/CreateStoreForm';
+import { CreateStoreForm } from './CreateStoreForm';
 
 export default function MerchantAddStorePage() {
   const { isStoreOwner } = useAuth();

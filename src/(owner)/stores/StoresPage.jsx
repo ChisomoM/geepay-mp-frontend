@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
 import { useMarketplace } from '@/lib/context/useMarketplace';
 import { getStoreImageUrl } from '@/lib/normalizeApi';
-import { ErrorState } from '../../components/common/ErrorState';
-import { TableSkeleton } from '../../components/common/Skeleton';
+import { ErrorState } from '@/components/common/ErrorState';
+import { TableSkeleton } from '@/components/common/Skeleton';
 
 function StoreRow({ store }) {
   const imageUrl = getStoreImageUrl(store);

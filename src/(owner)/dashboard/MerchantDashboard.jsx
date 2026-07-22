@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom';
 import { useMarketplace } from '@/lib/context/useMarketplace';
-import { useAsync } from '../../../hooks/useAsync';
+import { useAsync } from '@/hooks/useAsync';
 import { ownerApi } from '@/lib/api/services';
 import { formatCurrency } from '@/lib/utils';
 import { normalizeOrderList, getStoreImageUrl } from '@/lib/normalizeApi';
-import { BranchSelector } from '../../merchant/BranchSelector';
-import { TableSkeleton } from '../../common/Skeleton';
+import { BranchSelector } from '../stores/BranchSelector';
+import { TableSkeleton } from '@/components/common/Skeleton';
 
 function getGreeting() {
   const hour = new Date().getHours();

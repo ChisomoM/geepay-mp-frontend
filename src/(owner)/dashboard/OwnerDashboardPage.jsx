@@ -8,7 +8,7 @@ import {
 
   MerchantDashboardOverview,
 
-} from '../../components/portal/merchant/MerchantDashboard';
+} from './MerchantDashboard';
 
 
 

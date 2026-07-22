@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 import { ownerApi } from '@/lib/api/services';
 import { normalizeStoreList } from '@/lib/normalizeApi';
-import { useAsync } from '../../../hooks/useAsync';
+import { useAsync } from '@/hooks/useAsync';
 import { formatCurrency } from '@/lib/utils';
-import { ErrorState } from '../../common/ErrorState';
-import { TableSkeleton } from '../../common/Skeleton';
+import { ErrorState } from '@/components/common/ErrorState';
+import { TableSkeleton } from '@/components/common/Skeleton';
 
 export function StoreSelector({ storeId, onSelect }) {
   const { data, loading, error, retry } = useAsync(() => ownerApi.listStores(), []);

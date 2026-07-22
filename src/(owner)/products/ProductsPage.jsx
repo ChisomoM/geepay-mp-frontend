@@ -1,10 +1,10 @@
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/lib/context/useAuth';
-import { BranchSelector } from '../../components/merchant/BranchSelector';
+import { BranchSelector } from '../stores/BranchSelector';
 import { useMarketplace } from '@/lib/context/useMarketplace';
-import { useMarketplaceCapabilities } from '../../hooks/useMarketplaceCapabilities';
-import { ProductVariantForm } from '../../components/variants/ProductVariantForm';
-import { ProductTable } from '../../components/portal/owner/OwnerPanels';
+import { useMarketplaceCapabilities } from '@/hooks/useMarketplaceCapabilities';
+import { ProductVariantForm } from '@/components/variants/ProductVariantForm';
+import { ProductTable } from '../dashboard/OwnerPanels';
 import { ownerApi } from '@/lib/api/services';
 import { useState } from 'react';
 
