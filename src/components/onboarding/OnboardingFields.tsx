@@ -171,7 +171,7 @@ export interface SelectFieldProps {
   options: SelectFieldOption[];
 }
 
-export function SelectField({ label, id, required, value, onChange, options }: SelectFieldProps) {
+export function SelectField({ label, id, required: _required, value, onChange, options }: SelectFieldProps) {
   return (
     <div>
       <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-charcoal">

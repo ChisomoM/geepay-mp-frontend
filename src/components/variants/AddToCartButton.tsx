@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 /**
  * Storefront add-to-cart with optional variant picker modal.
  */
-export function AddToCartButton({ product, onAdd, currency, className = '', disabled = false }) {
+export function AddToCartButton({ product, onAdd, currency: _currency, className = '', disabled = false }) {
   const hasVariants = (product?.variants?.length ?? 0) > 0;
   const [open, setOpen] = useState(false);
   const [selection, setSelection] = useState(null);

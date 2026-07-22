@@ -102,7 +102,7 @@ export function DispatchPanel({ order, open, onClose, onDispatch }) {
   );
 }
 
-export function FoodOrderKanban({ orders, lanes, getNextStatus, onStatusChange, store }) {
+export function FoodOrderKanban({ orders, lanes, getNextStatus, onStatusChange, store: _store }) {
   const [dispatchOrder, setDispatchOrder] = useState(null);
 
   const grouped = lanes.reduce((acc, lane) => {

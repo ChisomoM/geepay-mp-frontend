@@ -62,7 +62,7 @@ export const KYC_FILE_FIELDS = [
   { key: 'structural_approval', label: 'Structural / trade approval', optional: true },
 ];
 
-export function getSelfRegisterSteps(businessType?: string) {
+export function getSelfRegisterSteps(_businessType?: string) {
   return [
     { id: 'type', label: 'Business type' },
     { id: 'profile', label: 'Your profile' },

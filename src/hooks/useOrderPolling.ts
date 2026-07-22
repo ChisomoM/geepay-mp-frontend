@@ -22,7 +22,7 @@ export function useOrderPolling(storeId, orderId, enabled = true) {
         setPolling(false);
       }
       setError(null);
-    } catch (err) {
+    } catch {
       try {
         const orderData = await storefrontApi.getOrder(storeId, orderId);
         const orderStatus = orderData.status ?? orderData.order?.status ?? 'pending_payment';
