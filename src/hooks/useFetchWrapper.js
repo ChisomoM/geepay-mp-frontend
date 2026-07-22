@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { secureFetch, ApiError } from '../utils/secureFetch';
+import { secureFetch, ApiError } from '../lib/api/crud';
 
 /**
  * React hook wrapping secureFetch with abort, loading, and error state.

@@ -1,4 +1,4 @@
-import secureApi from '../utils/secureFetch';
+import secureApi from '../lib/api/crud';
 import {
   isUuid,
   normalizeProductList,

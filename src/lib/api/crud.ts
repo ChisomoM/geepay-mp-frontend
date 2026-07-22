@@ -5,20 +5,46 @@
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
-let tokenGetter = () => null;
-let refreshHandler = null;
-let onUnauthorized = null;
+type TokenGetter = () => string | null | undefined;
+type RefreshHandler = () => Promise<boolean>;
+type UnauthorizedHandler = () => void;
 
-const inflightRefresh = { promise: null };
+let tokenGetter: TokenGetter = () => null;
+let refreshHandler: RefreshHandler | null = null;
+let onUnauthorized: UnauthorizedHandler | null = null;
 
-export function configureSecureFetch({ getToken, refreshToken, handleUnauthorized } = {}) {
+const inflightRefresh: { promise: Promise<boolean> | null } = { promise: null };
+
+export interface ConfigureSecureFetchOptions {
+  getToken?: TokenGetter;
+  refreshToken?: RefreshHandler;
+  handleUnauthorized?: UnauthorizedHandler;
+}
+
+export function configureSecureFetch({
+  getToken,
+  refreshToken,
+  handleUnauthorized,
+}: ConfigureSecureFetchOptions = {}) {
   if (getToken) tokenGetter = getToken;
   if (refreshToken) refreshHandler = refreshToken;
   if (handleUnauthorized) onUnauthorized = handleUnauthorized;
 }
 
+export interface ApiErrorInit {
+  status?: number;
+  code?: string;
+  details?: unknown;
+  requestId?: string | null;
+}
+
 export class ApiError extends Error {
-  constructor(message, { status, code, details, requestId } = {}) {
+  status: number;
+  code: string;
+  details: unknown;
+  requestId: string | null;
+
+  constructor(message: string, { status, code, details, requestId }: ApiErrorInit = {}) {
     super(message);
     this.name = 'ApiError';
     this.status = status ?? 0;
@@ -35,7 +61,7 @@ function createRequestId() {
   return `req_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
 }
 
-async function parseResponseBody(response) {
+async function parseResponseBody(response: Response) {
   const contentType = response.headers.get('content-type') || '';
   if (contentType.includes('application/json')) {
     try {
@@ -48,7 +74,7 @@ async function parseResponseBody(response) {
   return text || null;
 }
 
-function extractErrorMessage(body, status) {
+function extractErrorMessage(body: any, status: number) {
   if (!body) return `Request failed (${status})`;
   if (typeof body === 'string') return body;
   if (body.message) return body.message;
@@ -70,7 +96,21 @@ async function attemptTokenRefresh() {
   return inflightRefresh.promise;
 }
 
-async function executeFetch(path, options, requestId, isRetry = false) {
+export interface SecureFetchOptions {
+  method?: string;
+  body?: unknown;
+  headers?: Record<string, string>;
+  auth?: boolean;
+  signal?: AbortSignal;
+  formData?: FormData;
+}
+
+async function executeFetch(
+  path: string,
+  options: SecureFetchOptions,
+  requestId: string,
+  isRetry = false,
+): Promise<any> {
   const {
     method = 'GET',
     body,
@@ -90,7 +130,7 @@ async function executeFetch(path, options, requestId, isRetry = false) {
 
   // Request ID is kept client-side only — sending it as a header triggers CORS
   // preflight unless the backend explicitly allows X-Request-Id.
-  const headers = {
+  const headers: Record<string, string> = {
     Accept: 'application/json',
     ...customHeaders,
   };
@@ -106,7 +146,7 @@ async function executeFetch(path, options, requestId, isRetry = false) {
 
   const url = path.startsWith('http') ? path : `${BASE_URL}${path}`;
 
-  let response;
+  let response: Response;
   try {
     response = await fetch(url, {
       method,
@@ -114,7 +154,7 @@ async function executeFetch(path, options, requestId, isRetry = false) {
       body: formData ?? (body !== undefined && body !== null ? JSON.stringify(body) : undefined),
       signal,
     });
-  } catch (err) {
+  } catch (err: any) {
     if (err.name === 'AbortError') throw err;
     throw new ApiError('Network error. Please check your connection and retry.', {
       status: 0,
@@ -149,18 +189,21 @@ async function executeFetch(path, options, requestId, isRetry = false) {
   return data;
 }
 
-export async function secureFetch(path, options = {}) {
+export async function secureFetch(path: string, options: SecureFetchOptions = {}) {
   const requestId = createRequestId();
   return executeFetch(path, options, requestId);
 }
 
 export const secureApi = {
-  get: (path, opts) => secureFetch(path, { ...opts, method: 'GET' }),
-  post: (path, body, opts) => secureFetch(path, { ...opts, method: 'POST', body }),
-  patch: (path, body, opts) => secureFetch(path, { ...opts, method: 'PATCH', body }),
-  put: (path, body, opts) => secureFetch(path, { ...opts, method: 'PUT', body }),
-  delete: (path, opts) => secureFetch(path, { ...opts, method: 'DELETE' }),
-  upload: (path, formData, opts) =>
+  get: (path: string, opts?: SecureFetchOptions) => secureFetch(path, { ...opts, method: 'GET' }),
+  post: (path: string, body?: unknown, opts?: SecureFetchOptions) =>
+    secureFetch(path, { ...opts, method: 'POST', body }),
+  patch: (path: string, body?: unknown, opts?: SecureFetchOptions) =>
+    secureFetch(path, { ...opts, method: 'PATCH', body }),
+  put: (path: string, body?: unknown, opts?: SecureFetchOptions) =>
+    secureFetch(path, { ...opts, method: 'PUT', body }),
+  delete: (path: string, opts?: SecureFetchOptions) => secureFetch(path, { ...opts, method: 'DELETE' }),
+  upload: (path: string, formData: FormData, opts?: SecureFetchOptions) =>
     secureFetch(path, { ...opts, method: 'POST', formData }),
 };
 

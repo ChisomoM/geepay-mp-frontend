@@ -1,4 +1,4 @@
-import { ApiError } from '../../utils/apiWrapper';
+import { ApiError } from '../../lib/api/crud';
 
 export function ErrorState({ error, onRetry, title = 'Something went wrong' }) {
   const isOffline = error instanceof ApiError && error.code === 'OFFLINE';
