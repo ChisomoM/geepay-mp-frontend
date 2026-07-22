@@ -11,14 +11,14 @@ export const ATTRIBUTE_TYPES = {
 };
 
 /** Infer attribute schema from product variants when explicit schema absent. */
-export function inferAttributeSchema(product) {
+export function inferAttributeSchema(product: any) {
   if (product?.attribute_schema?.length) return product.attribute_schema;
 
   const variants = product?.variants ?? [];
   if (!variants.length) return [];
 
-  const keys = new Set();
-  variants.forEach((v) => {
+  const keys = new Set<string>();
+  variants.forEach((v: any) => {
     Object.keys(v.attributes ?? {}).forEach((k) => keys.add(k));
   });
 
@@ -47,7 +47,7 @@ export function inferAttributeSchema(product) {
   });
 }
 
-export function findMatchingVariant(variants, selectedAttributes) {
+export function findMatchingVariant(variants: any[], selectedAttributes: Record<string, unknown>) {
   if (!variants?.length) return null;
   if (!selectedAttributes || !Object.keys(selectedAttributes).length) {
     return variants.find((v) => !v.attributes || !Object.keys(v.attributes).length) ?? variants[0];
@@ -61,13 +61,13 @@ export function findMatchingVariant(variants, selectedAttributes) {
   );
 }
 
-export function computeVariantPrice(basePrice, variant) {
+export function computeVariantPrice(basePrice: unknown, variant: any) {
   const price = parseFloat(variant?.price ?? basePrice ?? 0);
   const adjustment = parseFloat(variant?.price_adjustment ?? 0);
   return price + adjustment;
 }
 
-export function cartLineKey(productId, variantId, attributes) {
+export function cartLineKey(productId: unknown, variantId: unknown, attributes: Record<string, unknown> | undefined) {
   const attrKey = attributes
     ? Object.entries(attributes)
         .sort(([a], [b]) => a.localeCompare(b))

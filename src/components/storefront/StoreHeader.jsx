@@ -1,5 +1,5 @@
 import { useCart } from '../../contexts/CartContext';
-import { formatCurrency } from '../../utils/format';
+import { formatCurrency } from '@/lib/utils';
 
 export function StoreHeader({ store, brandColor }) {
   const { totals, toggleCart } = useCart();

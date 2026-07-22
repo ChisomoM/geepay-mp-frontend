@@ -1,7 +1,7 @@
 import { createContext, useContext, useReducer, useEffect, useCallback, useMemo } from 'react';
 import { configureSecureFetch } from '../lib/api/crud';
 import { authApi } from '@/lib/api/services';
-import { getStoredToken, setStoredToken, getStoredUser, setStoredUser } from '../utils/storage';
+import { getStoredToken, setStoredToken, getStoredUser, setStoredUser } from '@/lib/storage';
 
 const AuthContext = createContext(null);
 

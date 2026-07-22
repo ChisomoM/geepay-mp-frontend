@@ -4,9 +4,9 @@ import {
   findMatchingVariant,
   computeVariantPrice,
   ATTRIBUTE_TYPES,
-} from '../../utils/variantSchema';
-import { formatCurrency } from '../../utils/format';
-import { DEFAULT_CURRENCY } from '../../utils/locale';
+} from '@/lib/validations/variantSchema';
+import { formatCurrency } from '@/lib/utils';
+import { DEFAULT_CURRENCY } from '@/lib/locale';
 
 /**
  * Customer-facing variant selector — renders dynamic controls from product schema.

@@ -3,8 +3,8 @@ import {
   loadCartFromStorage,
   saveCartToStorage,
   clearCartStorage,
-} from '../utils/storage';
-import { cartLineKey, computeVariantPrice } from '../utils/variantSchema';
+} from '@/lib/storage';
+import { cartLineKey, computeVariantPrice } from '@/lib/validations/variantSchema';
 
 const CartContext = createContext(null);
 

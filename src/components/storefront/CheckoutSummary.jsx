@@ -1,4 +1,4 @@
-import { formatCurrency } from '../../utils/format';
+import { formatCurrency } from '@/lib/utils';
 
 export function CheckoutSummary({ items, totals, currency, brandColor }) {
   return (

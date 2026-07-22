@@ -2,11 +2,11 @@ import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFetchWrapper } from '../../hooks/useFetchWrapper';
 import { customerApi } from '@/lib/api/services';
-import { formatCurrency } from '../../utils/format';
+import { formatCurrency } from '@/lib/utils';
 import { ErrorState } from '../../components/common/ErrorState';
 import { TableSkeleton } from '../../components/common/Skeleton';
-import { STATUS_LABELS } from '../../utils/marketplaceWorkflows';
-import { DEFAULT_LOCALE } from '../../utils/locale';
+import { STATUS_LABELS } from '@/lib/workflows';
+import { DEFAULT_LOCALE } from '@/lib/locale';
 
 export default function CustomerLedgerPage() {
   const { hasRole, isAuthenticated } = useAuth();

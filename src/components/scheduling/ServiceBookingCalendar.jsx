@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
-import { DEFAULT_LOCALE } from '../../utils/locale';
+import { DEFAULT_LOCALE } from '@/lib/locale';
 
 const TIME_SLOTS = [
   '08:00', '08:30', '09:00', '09:30', '10:00', '10:30',

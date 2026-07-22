@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { QrCodeDisplay } from './QrCodeDisplay';
 import { useOrderPolling } from '../../hooks/useOrderPolling';
-import { formatCurrency } from '../../utils/format';
-import { DEFAULT_CURRENCY } from '../../utils/locale';
+import { formatCurrency } from '@/lib/utils';
+import { DEFAULT_CURRENCY } from '@/lib/locale';
 
 export function PaymentQR({
   ussdPayload,

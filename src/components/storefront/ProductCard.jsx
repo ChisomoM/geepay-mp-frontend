@@ -1,4 +1,4 @@
-import { formatCurrency } from '../../utils/format';
+import { formatCurrency } from '@/lib/utils';
 
 export function ProductCard({ product, currency, onAdd, brandColor }) {
   const outOfStock = product.stock_quantity !== undefined && product.stock_quantity <= 0;

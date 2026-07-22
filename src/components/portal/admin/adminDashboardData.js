@@ -1,4 +1,4 @@
-import { DEFAULT_CURRENCY, DEFAULT_LOCALE } from '../../../utils/locale';
+import { DEFAULT_CURRENCY, DEFAULT_LOCALE } from '@/lib/locale';
 
 export const DUMMY_PLATFORM = {
   totalGmv: 689372,

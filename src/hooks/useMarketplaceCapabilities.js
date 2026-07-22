@@ -10,7 +10,7 @@ import {
   isServiceStore,
   usesInventory,
   getNextStatuses,
-} from '../utils/marketplaceWorkflows';
+} from '@/lib/workflows';
 
 /**
  * Derives marketplace UI capabilities from store category / tenant profile.

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useCart } from '../../contexts/CartContext';
-import { formatCurrency } from '../../utils/format';
-import { storeCheckoutPath } from '../../utils/storeRouting';
+import { formatCurrency } from '@/lib/utils';
+import { storeCheckoutPath } from '@/lib/storeRouting';
 
 export function CartSlideOver({ storeSlugParam, brandColor, currency }) {
   const {

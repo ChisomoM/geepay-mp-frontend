@@ -1,4 +1,4 @@
-import { formatCurrency } from '../../../utils/format';
+import { formatCurrency } from '@/lib/utils';
 import { AddToCartButton } from '../../variants/AddToCartButton';
 
 const BADGES = ['Premium', 'New', 'Customer favorite', 'Bestseller'];

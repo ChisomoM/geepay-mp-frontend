@@ -1,4 +1,4 @@
-import { COUNTRY_OPTIONS, CURRENCY_OPTIONS, DEFAULT_COUNTRY_CODE, DEFAULT_CURRENCY } from '../../utils/locale';
+import { COUNTRY_OPTIONS, CURRENCY_OPTIONS, DEFAULT_COUNTRY_CODE, DEFAULT_CURRENCY } from '@/lib/locale';
 
 export const BUSINESS_TYPES = {
   formal: {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { formatCurrency } from '../../utils/format';
-import { STATUS_LABELS } from '../../utils/marketplaceWorkflows';
+import { formatCurrency } from '@/lib/utils';
+import { STATUS_LABELS } from '@/lib/workflows';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/shared/Modal';
 

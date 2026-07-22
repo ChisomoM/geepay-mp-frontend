@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authApi, adminApi, merchantApi } from '@/lib/api/services';
-import { buildFormData, slugify } from '../../utils/multipart';
+import { buildFormData, slugify } from '@/lib/multipart';
 import { useAuth } from '../../contexts/AuthContext';
 import { ErrorState } from '../common/ErrorState';
 import {
@@ -27,7 +27,7 @@ import {
   getAdminOnboardSteps,
   getAdditionalBusinessSteps,
 } from './onboardingConfig';
-import { DEFAULT_PHONE_PLACEHOLDER } from '../../utils/locale';
+import { DEFAULT_PHONE_PLACEHOLDER } from '@/lib/locale';
 
 function ReviewRow({ label, value }) {
   return (

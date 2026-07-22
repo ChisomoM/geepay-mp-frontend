@@ -9,10 +9,10 @@ import { storefrontApi } from '@/lib/api/services';
 import { useAsync } from '../hooks/useAsync';
 import { useMarketplaceCapabilities } from '../hooks/useMarketplaceCapabilities';
 
-import { getStoreTheme } from '../utils/format';
-import { DEFAULT_CURRENCY, DEFAULT_PHONE_PLACEHOLDER } from '../utils/locale';
+import { getStoreTheme } from '@/lib/utils';
+import { DEFAULT_CURRENCY, DEFAULT_PHONE_PLACEHOLDER } from '@/lib/locale';
 
-import { resolveStoreSlug, storeHomePath } from '../utils/storeRouting';
+import { resolveStoreSlug, storeHomePath } from '@/lib/storeRouting';
 
 import { CheckoutSummary } from '../components/storefront/CheckoutSummary';
 

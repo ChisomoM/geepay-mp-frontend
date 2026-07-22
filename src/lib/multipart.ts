@@ -2,7 +2,10 @@
  * Build multipart FormData from flat fields and optional file map.
  * Skips null/undefined; appends File/Blob values under file keys.
  */
-export function buildFormData(fields = {}, files = {}) {
+export function buildFormData(
+  fields: Record<string, unknown> = {},
+  files: Record<string, Blob | undefined | null> = {},
+) {
   const fd = new FormData();
   Object.entries(fields).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== '') {
@@ -15,7 +18,7 @@ export function buildFormData(fields = {}, files = {}) {
   return fd;
 }
 
-export function slugify(text) {
+export function slugify(text: unknown) {
   return String(text)
     .toLowerCase()
     .trim()

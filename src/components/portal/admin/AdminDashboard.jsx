@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DUMMY_PLATFORM, formatGmv } from './adminDashboardData';
-import { CURRENCY_OPTIONS, DEFAULT_CURRENCY } from '../../../utils/locale';
+import { CURRENCY_OPTIONS, DEFAULT_CURRENCY } from '@/lib/locale';
 
 function getGreeting() {
   const hour = new Date().getHours();

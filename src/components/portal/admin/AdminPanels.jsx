@@ -5,7 +5,7 @@ import { useAsync } from '../../../hooks/useAsync';
 import { ErrorState } from '../../common/ErrorState';
 import { TableSkeleton } from '../../common/Skeleton';
 import { PasswordField } from '../../shared/PasswordField';
-import { DEFAULT_CURRENCY, DEFAULT_PHONE_PLACEHOLDER } from '../../../utils/locale';
+import { DEFAULT_CURRENCY, DEFAULT_PHONE_PLACEHOLDER } from '@/lib/locale';
 
 export function OnboardOwnerForm({ onSuccess }) {
   const [form, setForm] = useState({

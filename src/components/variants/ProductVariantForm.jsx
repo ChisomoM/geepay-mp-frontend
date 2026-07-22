@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { ATTRIBUTE_TYPES } from '../../utils/variantSchema';
+import { ATTRIBUTE_TYPES } from '@/lib/validations/variantSchema';
 
 const DEFAULT_ATTR = { key: '', label: '', type: ATTRIBUTE_TYPES.SELECT, options: [''] };
 
