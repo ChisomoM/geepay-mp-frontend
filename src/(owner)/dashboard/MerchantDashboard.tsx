@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useMarketplace } from '@/lib/context/useMarketplace';
 import { useAsync } from '@/hooks/useAsync';
@@ -14,7 +15,17 @@ function getGreeting() {
   return 'Good evening';
 }
 
-function StatCard({ label, value, sub, icon }) {
+function StatCard({
+  label,
+  value,
+  sub,
+  icon,
+}: {
+  label: string;
+  value: string | number;
+  sub?: string;
+  icon: ReactNode;
+}) {
   return (
     <div className="dashboard-card">
       <div className="flex items-start justify-between gap-2">

@@ -165,12 +165,13 @@ export interface SelectFieldOption {
 export interface SelectFieldProps {
   label?: string;
   id?: string;
+  required?: boolean;
   value: string;
   onChange: (value: string) => void;
   options: SelectFieldOption[];
 }
 
-export function SelectField({ label, id, value, onChange, options }: SelectFieldProps) {
+export function SelectField({ label, id, required, value, onChange, options }: SelectFieldProps) {
   return (
     <div>
       <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-charcoal">
