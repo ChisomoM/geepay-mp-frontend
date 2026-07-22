@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ownerApi, storefrontApi } from '../../../services/api';
+import { ownerApi, storefrontApi } from '@/lib/api/services';
 import { slugify } from '../../../utils/multipart';
 import { DEFAULT_CURRENCY } from '../../../utils/locale';
 import { CURRENCY_OPTIONS } from '../../onboarding/onboardingConfig';

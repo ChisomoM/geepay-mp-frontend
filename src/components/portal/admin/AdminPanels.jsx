@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { adminApi } from '../../../services/api';
-import { normalizeStoreList } from '../../../utils/normalizeApi';
+import { adminApi } from '@/lib/api/services';
+import { normalizeStoreList } from '@/lib/normalizeApi';
 import { useAsync } from '../../../hooks/useAsync';
 import { ErrorState } from '../../common/ErrorState';
 import { TableSkeleton } from '../../common/Skeleton';

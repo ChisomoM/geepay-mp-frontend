@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useCallback, useMemo, useEffect } from 'react';
-import { ownerApi, merchantApi, normalizeMembershipsResponse } from '../services/api';
-import { normalizeStoreList } from '../utils/normalizeApi';
+import { ownerApi, merchantApi, normalizeMembershipsResponse } from '@/lib/api/services';
+import { normalizeStoreList } from '@/lib/normalizeApi';
 
 const MarketplaceContext = createContext(null);
 

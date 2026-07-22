@@ -1,5 +1,5 @@
 import { formatCurrency } from '../../../utils/format';
-import { normalizeProductList } from '../../../utils/normalizeApi';
+import { normalizeProductList } from '@/lib/normalizeApi';
 
 export function BestSellersPreview({ products, currency, onAdd }) {
   const list = normalizeProductList(products);

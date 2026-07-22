@@ -7,7 +7,7 @@ import {
   useEffect,
   useMemo,
 } from 'react';
-import { ownerApi, normalizeOrdersResponse } from '../services/api';
+import { ownerApi, normalizeOrdersResponse } from '@/lib/api/services';
 
 const POLL_MS = 5000;
 const ALERT_STATUSES = new Set(['pending_payment', 'paid']);

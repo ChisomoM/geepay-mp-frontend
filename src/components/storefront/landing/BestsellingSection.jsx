@@ -3,7 +3,7 @@ import { ProductCard } from './ProductCard';
 import { ProductGridSkeleton } from '../../common/Skeleton';
 import { ErrorState } from '../../common/ErrorState';
 
-import { normalizeProductList } from '../../../utils/normalizeApi';
+import { normalizeProductList } from '@/lib/normalizeApi';
 
 export function BestsellingSection({
   products,

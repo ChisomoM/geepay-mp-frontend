@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { ownerApi } from '../../../services/api';
-import { normalizeStoreList } from '../../../utils/normalizeApi';
+import { ownerApi } from '@/lib/api/services';
+import { normalizeStoreList } from '@/lib/normalizeApi';
 import { useAsync } from '../../../hooks/useAsync';
 import { formatCurrency } from '../../../utils/format';
 import { ErrorState } from '../../common/ErrorState';

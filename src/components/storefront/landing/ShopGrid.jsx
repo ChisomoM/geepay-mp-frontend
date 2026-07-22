@@ -2,7 +2,7 @@ import { ProductCard } from './ProductCard';
 import { ProductGridSkeleton } from '../../common/Skeleton';
 import { ErrorState } from '../../common/ErrorState';
 
-import { normalizeProductList } from '../../../utils/normalizeApi';
+import { normalizeProductList } from '@/lib/normalizeApi';
 
 export function ShopGrid({ products, currency, onAdd, loading, error, onRetry, searchQuery = '' }) {
   if (loading) return <ProductGridSkeleton />;

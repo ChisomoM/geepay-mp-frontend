@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { storefrontApi } from '../services/api';
+import { storefrontApi } from '@/lib/api/services';
 
 const PAID_STATUSES = new Set(['paid', 'fulfilled', 'completed']);
 const POLL_INTERVAL_MS = 4000;

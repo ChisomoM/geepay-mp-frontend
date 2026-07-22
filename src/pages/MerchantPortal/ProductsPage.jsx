@@ -5,7 +5,7 @@ import { useMarketplace } from '../../context/MarketplaceContext';
 import { useMarketplaceCapabilities } from '../../hooks/useMarketplaceCapabilities';
 import { ProductVariantForm } from '../../components/variants/ProductVariantForm';
 import { ProductTable } from '../../components/portal/owner/OwnerPanels';
-import { ownerApi } from '../../services/api';
+import { ownerApi } from '@/lib/api/services';
 import { useState } from 'react';
 
 export default function MerchantProductsPage() {

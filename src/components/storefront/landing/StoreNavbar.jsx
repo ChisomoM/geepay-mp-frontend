@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { getStoreImageUrl } from '../../../utils/normalizeApi';
+import { getStoreImageUrl } from '@/lib/normalizeApi';
 import { useState } from 'react';
 import { useCart } from '../../../contexts/CartContext';
 const NAV_LINKS = [

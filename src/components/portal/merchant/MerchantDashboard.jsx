@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
 import { useMarketplace } from '../../../context/MarketplaceContext';
 import { useAsync } from '../../../hooks/useAsync';
-import { ownerApi } from '../../../services/api';
+import { ownerApi } from '@/lib/api/services';
 import { formatCurrency } from '../../../utils/format';
-import { normalizeOrderList, getStoreImageUrl } from '../../../utils/normalizeApi';
+import { normalizeOrderList, getStoreImageUrl } from '@/lib/normalizeApi';
 import { BranchSelector } from '../../merchant/BranchSelector';
 import { TableSkeleton } from '../../common/Skeleton';
 

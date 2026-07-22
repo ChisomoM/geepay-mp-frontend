@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { authApi, adminApi, merchantApi } from '../../services/api';
+import { authApi, adminApi, merchantApi } from '@/lib/api/services';
 import { buildFormData, slugify } from '../../utils/multipart';
 import { useAuth } from '../../contexts/AuthContext';
 import { ErrorState } from '../common/ErrorState';

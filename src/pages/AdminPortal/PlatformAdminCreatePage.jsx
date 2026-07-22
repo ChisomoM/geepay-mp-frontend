@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { adminApi } from '../../services/api';
+import { adminApi } from '@/lib/api/services';
 import { OnboardingLayout, OnboardingNav, AuthPageLink } from '../../components/onboarding/OnboardingLayout';
 import { FormField, SelectField } from '../../components/onboarding/OnboardingFields';
 import { PasswordField } from '../../components/shared/PasswordField';

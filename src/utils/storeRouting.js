@@ -1,5 +1,5 @@
-import { storefrontApi } from '../services/api';
-import { getActiveStores } from './normalizeApi';
+import { storefrontApi } from '@/lib/api/services';
+import { getActiveStores } from '@/lib/normalizeApi';
 
 /**
  * Resolves which store slug to load.

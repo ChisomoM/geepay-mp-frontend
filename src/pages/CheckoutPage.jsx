@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 
 import { useCart } from '../contexts/CartContext';
 
-import { storefrontApi } from '../services/api';
+import { storefrontApi } from '@/lib/api/services';
 
 import { useAsync } from '../hooks/useAsync';
 import { useMarketplaceCapabilities } from '../hooks/useMarketplaceCapabilities';

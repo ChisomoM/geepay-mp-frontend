@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { adminApi } from '../../services/api';
+import { adminApi } from '@/lib/api/services';
 import { useFetchWrapper } from '../../hooks/useFetchWrapper';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/shared/Modal';

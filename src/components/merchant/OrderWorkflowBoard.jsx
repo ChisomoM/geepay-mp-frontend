@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { ownerApi } from '../../services/api';
+import { ownerApi } from '@/lib/api/services';
 import { useRealtimeOrders } from '../../context/RealtimeOrderContext';
 import { useMarketplace } from '../../context/MarketplaceContext';
 import { useMarketplaceCapabilities } from '../../hooks/useMarketplaceCapabilities';

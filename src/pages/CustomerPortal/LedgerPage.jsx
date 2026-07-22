@@ -1,7 +1,7 @@
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFetchWrapper } from '../../hooks/useFetchWrapper';
-import { customerApi } from '../../services/api';
+import { customerApi } from '@/lib/api/services';
 import { formatCurrency } from '../../utils/format';
 import { ErrorState } from '../../components/common/ErrorState';
 import { TableSkeleton } from '../../components/common/Skeleton';

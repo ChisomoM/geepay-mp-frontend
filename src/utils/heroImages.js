@@ -1,4 +1,4 @@
-import { getStoreImageUrl } from './normalizeApi';
+import { getStoreImageUrl } from '@/lib/normalizeApi';
 
 const modules = import.meta.glob('../img/*.{png,jpg,jpeg,webp,gif}', {
   eager: true,
