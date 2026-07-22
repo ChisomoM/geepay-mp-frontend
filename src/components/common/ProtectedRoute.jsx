@@ -1,5 +1,5 @@
 import { Navigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../../contexts/AuthContext';
+import { useAuth } from '@/lib/context/useAuth';
 import { Skeleton } from './Skeleton';
 
 export function ProtectedRoute({ children, roles = [] }) {

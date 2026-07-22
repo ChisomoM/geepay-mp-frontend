@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authApi, adminApi, merchantApi } from '@/lib/api/services';
 import { buildFormData, slugify } from '@/lib/multipart';
-import { useAuth } from '../../contexts/AuthContext';
+import { useAuth } from '@/lib/context/useAuth';
 import { ErrorState } from '../common/ErrorState';
 import {
   OnboardingLayout,

@@ -1,5 +1,5 @@
 import { Navigate } from 'react-router-dom';
-import { useAuth } from '../../contexts/AuthContext';
+import { useAuth } from '@/lib/context/useAuth';
 import { MerchantOnboardingWizard } from '../../components/onboarding/MerchantOnboardingWizard';
 
 export default function AdminMerchantOnboardPage() {

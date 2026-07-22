@@ -1,5 +1,5 @@
 import { Navigate, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../contexts/AuthContext';
+import { useAuth } from '@/lib/context/useAuth';
 import { CreateStoreForm } from '../../components/portal/merchant/CreateStoreForm';
 
 export default function MerchantAddStorePage() {

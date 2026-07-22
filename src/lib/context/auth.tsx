@@ -1,29 +1,43 @@
-import { createContext, useContext, useReducer, useEffect, useCallback, useMemo } from 'react';
-import { configureSecureFetch } from '../lib/api/crud';
+import { useReducer, useEffect, useCallback, useMemo, type ReactNode } from 'react';
+import { configureSecureFetch } from '@/lib/api/crud';
 import { authApi } from '@/lib/api/services';
 import { getStoredToken, setStoredToken, getStoredUser, setStoredUser } from '@/lib/storage';
+import type { AuthUser } from '@/types/auth';
+import { AuthContext, type AuthContextValue } from './AuthContext';
 
-const AuthContext = createContext(null);
+interface AuthState {
+  user: AuthUser | null;
+  token: string | null;
+  loading: boolean;
+  error: string | null;
+}
 
-const initialState = {
+const initialState: AuthState = {
   user: getStoredUser(),
   token: getStoredToken(),
   loading: true,
   error: null,
 };
 
-function normalizeAuthUser(payload) {
+function normalizeAuthUser(payload: any): AuthUser {
   const base = payload?.user ?? payload;
   return {
     ...base,
-    merchant_memberships:
-      payload?.merchant_memberships ?? base?.merchant_memberships ?? [],
+    merchant_memberships: payload?.merchant_memberships ?? base?.merchant_memberships ?? [],
     documents: payload?.documents ?? base?.documents ?? [],
     admin_profile: payload?.admin_profile ?? base?.admin_profile ?? null,
   };
 }
 
-function authReducer(state, action) {
+type AuthAction =
+  | { type: 'INIT_DONE' }
+  | { type: 'LOGIN_START' }
+  | { type: 'LOGIN_SUCCESS'; payload: { user: AuthUser; token: string } }
+  | { type: 'LOGIN_FAILURE'; payload: string }
+  | { type: 'LOGOUT' }
+  | { type: 'SET_USER'; payload: AuthUser };
+
+function authReducer(state: AuthState, action: AuthAction): AuthState {
   switch (action.type) {
     case 'INIT_DONE':
       return { ...state, loading: false };
@@ -48,7 +62,7 @@ function authReducer(state, action) {
   }
 }
 
-export function AuthProvider({ children }) {
+export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(authReducer, initialState);
 
   useEffect(() => {
@@ -56,11 +70,11 @@ export function AuthProvider({ children }) {
       getToken: () => state.token,
       refreshToken: async () => {
         try {
-          const data = await authApi.refresh();
+          const data: any = await authApi.refresh();
           const token = data.access_token ?? data.token;
           if (!token) return false;
           setStoredToken(token);
-          dispatch({ type: 'LOGIN_SUCCESS', payload: { token, user: state.user } });
+          dispatch({ type: 'LOGIN_SUCCESS', payload: { token, user: state.user as AuthUser } });
           return true;
         } catch {
           return false;
@@ -97,7 +111,7 @@ export function AuthProvider({ children }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const loginFromResponse = useCallback(async (data) => {
+  const loginFromResponse = useCallback(async (data: any) => {
     const token = data.access_token ?? data.token;
     const user = normalizeAuthUser(data);
     setStoredToken(token);
@@ -106,17 +120,20 @@ export function AuthProvider({ children }) {
     return user;
   }, []);
 
-  const login = useCallback(async (email, password) => {
-    dispatch({ type: 'LOGIN_START' });
-    try {
-      const data = await authApi.login(email, password);
-      const user = await loginFromResponse(data);
-      return user;
-    } catch (err) {
-      dispatch({ type: 'LOGIN_FAILURE', payload: err.message });
-      throw err;
-    }
-  }, [loginFromResponse]);
+  const login = useCallback(
+    async (email: string, password: string) => {
+      dispatch({ type: 'LOGIN_START' });
+      try {
+        const data = await authApi.login(email, password);
+        const user = await loginFromResponse(data);
+        return user;
+      } catch (err: any) {
+        dispatch({ type: 'LOGIN_FAILURE', payload: err.message });
+        throw err;
+      }
+    },
+    [loginFromResponse],
+  );
 
   const logout = useCallback(() => {
     setStoredToken(null);
@@ -125,16 +142,16 @@ export function AuthProvider({ children }) {
   }, []);
 
   const hasRole = useCallback(
-    (role) => {
+    (role: string) => {
       const roles = state.user?.roles ?? (state.user?.role ? [state.user.role] : []);
-      return roles.includes(role);
+      return roles.includes(role as any);
     },
     [state.user],
   );
 
   const isMerchant = hasRole('merchant') || hasRole('store_owner');
 
-  const value = useMemo(
+  const value = useMemo<AuthContextValue>(
     () => ({
       user: state.user,
       token: state.token,
@@ -158,11 +175,3 @@ export function AuthProvider({ children }) {
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
-
-export function useAuth() {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth must be used within AuthProvider');
-  return ctx;
-}
-
-export default AuthContext;
