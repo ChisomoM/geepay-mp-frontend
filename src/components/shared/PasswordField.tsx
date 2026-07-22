@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-function EyeIcon({ open }) {
+function EyeIcon({ open }: { open: boolean }) {
   if (open) {
     return (
       <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
@@ -16,6 +16,18 @@ function EyeIcon({ open }) {
   );
 }
 
+export interface PasswordFieldProps {
+  id?: string;
+  label?: string;
+  value: string;
+  onChange: (value: string) => void;
+  required?: boolean;
+  placeholder?: string;
+  hint?: string;
+  autoComplete?: string;
+  className?: string;
+}
+
 export function PasswordField({
   id,
   label,
@@ -26,7 +38,7 @@ export function PasswordField({
   hint,
   autoComplete = 'new-password',
   className = 'field-input',
-}) {
+}: PasswordFieldProps) {
   const [visible, setVisible] = useState(false);
 
   return (

@@ -1,8 +1,14 @@
 import { ApiError } from '../../lib/api/crud';
 
-export function ErrorState({ error, onRetry, title = 'Something went wrong' }) {
+export interface ErrorStateProps {
+  error: unknown;
+  onRetry?: () => void;
+  title?: string;
+}
+
+export function ErrorState({ error, onRetry, title = 'Something went wrong' }: ErrorStateProps) {
   const isOffline = error instanceof ApiError && error.code === 'OFFLINE';
-  const message = error?.message ?? 'An unexpected error occurred.';
+  const message = error instanceof Error ? error.message : 'An unexpected error occurred.';
 
   return (
     <div

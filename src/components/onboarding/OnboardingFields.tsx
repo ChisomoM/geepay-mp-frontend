@@ -1,10 +1,28 @@
 import { useRef, useState } from 'react';
 
-export function FileUploadField({ id, label, hint, optional, value, onChange, accept = '.pdf,.jpg,.jpeg,.png,.webp' }) {
-  const inputRef = useRef(null);
+export interface FileUploadFieldProps {
+  id?: string;
+  label?: string;
+  hint?: string;
+  optional?: boolean;
+  value?: File | null;
+  onChange?: (file: File) => void;
+  accept?: string;
+}
+
+export function FileUploadField({
+  id,
+  label,
+  hint,
+  optional,
+  value,
+  onChange,
+  accept = '.pdf,.jpg,.jpeg,.png,.webp',
+}: FileUploadFieldProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
 
-  const handleFile = (file) => {
+  const handleFile = (file: File | null | undefined) => {
     if (file) onChange?.(file);
   };
 
@@ -19,7 +37,10 @@ export function FileUploadField({ id, label, hint, optional, value, onChange, ac
         tabIndex={0}
         onKeyDown={(e) => e.key === 'Enter' && inputRef.current?.click()}
         onClick={() => inputRef.current?.click()}
-        onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragOver(true);
+        }}
         onDragLeave={() => setDragOver(false)}
         onDrop={(e) => {
           e.preventDefault();
@@ -54,7 +75,12 @@ export function FileUploadField({ id, label, hint, optional, value, onChange, ac
   );
 }
 
-export function BusinessTypeCards({ value, onChange }) {
+export interface BusinessTypeCardsProps {
+  value: string;
+  onChange: (id: string) => void;
+}
+
+export function BusinessTypeCards({ value, onChange }: BusinessTypeCardsProps) {
   const types = [
     {
       id: 'informal',
@@ -99,7 +125,18 @@ export function BusinessTypeCards({ value, onChange }) {
   );
 }
 
-export function FormField({ label, id, type = 'text', required, value, onChange, placeholder, hint }) {
+export interface FormFieldProps {
+  label?: string;
+  id?: string;
+  type?: string;
+  required?: boolean;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  hint?: string;
+}
+
+export function FormField({ label, id, type = 'text', required, value, onChange, placeholder, hint }: FormFieldProps) {
   return (
     <div>
       <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-charcoal">
@@ -119,7 +156,21 @@ export function FormField({ label, id, type = 'text', required, value, onChange,
   );
 }
 
-export function SelectField({ label, id, value, onChange, options }) {
+export interface SelectFieldOption {
+  value?: string;
+  code?: string;
+  label: string;
+}
+
+export interface SelectFieldProps {
+  label?: string;
+  id?: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: SelectFieldOption[];
+}
+
+export function SelectField({ label, id, value, onChange, options }: SelectFieldProps) {
   return (
     <div>
       <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-charcoal">
