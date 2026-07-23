@@ -1,6 +1,7 @@
 import { useReducer, useEffect, useCallback, useMemo, type ReactNode } from 'react';
 import { loadCartFromStorage, saveCartToStorage, clearCartStorage } from '@/lib/storage';
 import { cartLineKey, computeVariantPrice } from '@/lib/validations/variantSchema';
+import { computeModifiersPrice, modifierSelectionKey } from '@/lib/validations/modifierSchema';
 import { CartContext, type CartContextValue, type CartTotals } from './CartContext';
 
 const TAX_RATE = 0.16;
@@ -22,8 +23,9 @@ const initialState: CartState = {
 
 function computeLineTotal(item: any) {
   const price = parseFloat(item.unit_price ?? item.price ?? 0);
+  const modifiersPrice = computeModifiersPrice(item.modifiers);
   const qty = item.quantity ?? 1;
-  return price * qty;
+  return (price + modifiersPrice) * qty;
 }
 
 function cartTotals(items: any[]): CartTotals {
@@ -107,9 +109,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const addItem = useCallback((product: any, quantity = 1, options: Record<string, any> = {}) => {
-    const { variant, variantId, attributes, unitPrice } = options;
+    const { variant, variantId, attributes, unitPrice, modifiers, modifierSelection, itemNotes } = options;
     const price = unitPrice ?? computeVariantPrice(product.price, variant);
-    const line_id = cartLineKey(product.id, variantId ?? variant?.id, attributes);
+    const line_id = cartLineKey(product.id, variantId ?? variant?.id, attributes, modifierSelectionKey(modifierSelection));
     dispatch({
       type: 'ADD_ITEM',
       payload: {
@@ -123,6 +125,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
         image_url: product.image_url,
         quantity,
         variant_label: attributes ? Object.values(attributes).join(' / ') : variant?.sku ?? null,
+        modifiers: modifiers ?? undefined,
+        item_notes: itemNotes ?? undefined,
       },
     });
   }, []);
@@ -165,6 +169,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
         product_id: i.product_id,
         variant_id: i.variant_id ?? undefined,
         quantity: i.quantity,
+        modifiers: i.modifiers?.map((m: any) => ({ modifier_id: m.modifier_id, group_id: m.group_id })),
+        notes: i.item_notes || undefined,
       })),
     }),
     [state.items],

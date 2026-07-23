@@ -60,6 +60,24 @@ export const FOOD_KANBAN_LANES = [
   { key: 'out', label: 'Out for Delivery / Pickup', statuses: ['dispatched'] },
 ];
 
+/** Dine-in orders never go through delivery dispatch — they get their own tail. */
+export const DINE_IN_TRANSITIONS = [
+  'pending_payment',
+  'paid',
+  'preparing',
+  'ready_to_serve',
+  'served',
+  'completed',
+  'cancelled',
+];
+
+export const DINE_IN_KANBAN_LANES = [
+  { key: 'incoming', label: 'Incoming / New', statuses: ['pending_payment', 'paid'] },
+  { key: 'preparing', label: 'In Preparation', statuses: ['preparing'] },
+  { key: 'ready', label: 'Ready to Serve', statuses: ['ready_to_serve'] },
+  { key: 'served', label: 'Served', statuses: ['served'] },
+];
+
 export const SERVICE_KANBAN_LANES = [
   { key: 'incoming', label: 'Incoming', statuses: ['pending_payment', 'paid'] },
   { key: 'scheduled', label: 'Scheduled', statuses: ['scheduled', 'assigned'] },
@@ -81,10 +99,15 @@ export const STATUS_LABELS = {
   job_in_progress: 'Job In Progress',
   completed: 'Completed',
   cancelled: 'Cancelled',
+  ready_to_serve: 'Ready to Serve',
+  served: 'Served',
 };
 
-export function getNextStatuses(category, currentStatus) {
-  const flow = WORKFLOW_TRANSITIONS[category] ?? WORKFLOW_TRANSITIONS.PHYSICAL_GOODS;
+export function getNextStatuses(category, currentStatus, fulfillmentType?: string) {
+  const flow =
+    category === STORE_CATEGORIES.FOOD_BEVERAGE && fulfillmentType === 'dine_in'
+      ? DINE_IN_TRANSITIONS
+      : (WORKFLOW_TRANSITIONS[category] ?? WORKFLOW_TRANSITIONS.PHYSICAL_GOODS);
   const idx = flow.indexOf(currentStatus);
   if (idx === -1 || idx >= flow.length - 2) return [];
   const next = flow[idx + 1];

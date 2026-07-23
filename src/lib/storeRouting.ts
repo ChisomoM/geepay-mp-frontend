@@ -31,3 +31,7 @@ export function storeHomePath(slugParam) {
 export function storeCheckoutPath(slugParam) {
   return slugParam ? `/store/${slugParam}/checkout` : '/checkout';
 }
+
+export function storeOrderTrackingPath(slugParam, orderId) {
+  return slugParam ? `/store/${slugParam}/orders/${orderId}` : `/orders/${orderId}`;
+}

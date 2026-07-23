@@ -1,4 +1,4 @@
-import { Navigate } from 'react-router-dom';
+import { Navigate, Link } from 'react-router-dom';
 import { useAuth } from '@/lib/context/useAuth';
 import { useFetchWrapper } from '@/hooks/useFetchWrapper';
 import { customerApi } from '@/lib/api/services';
@@ -59,7 +59,9 @@ export default function CustomerLedgerPage() {
                 orders.map((order) => (
                   <tr key={order.id} className="hover:bg-cream/40">
                     <td className="px-4 py-3 font-mono text-xs">
-                      #{order.order_number ?? order.id?.slice(0, 8)}
+                      <Link to={`/account/orders/${order.id}`} className="text-forest hover:underline">
+                        #{order.order_number ?? order.id?.slice(0, 8)}
+                      </Link>
                     </td>
                     <td className="px-4 py-3">{order.store_name ?? '—'}</td>
                     <td className="px-4 py-3 font-medium">

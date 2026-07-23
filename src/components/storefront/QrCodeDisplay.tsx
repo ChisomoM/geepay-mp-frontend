@@ -2,13 +2,25 @@ import { useMemo } from 'react';
 import { generateQrMatrix } from '@/lib/qrCode';
 
 export function QrCodeDisplay({ text, moduleSize = 5, margin = 4, className = '' }) {
-  const { matrix, dim } = useMemo(() => {
-    if (!text) return { matrix: null, dim: 0 };
-    const m = generateQrMatrix(text);
-    const n = m.length;
-    const size = (n + margin * 2) * moduleSize;
-    return { matrix: m, dim: size };
+  const { matrix, dim, overflow } = useMemo(() => {
+    if (!text) return { matrix: null, dim: 0, overflow: false };
+    try {
+      const m = generateQrMatrix(text);
+      const n = m.length;
+      const size = (n + margin * 2) * moduleSize;
+      return { matrix: m, dim: size, overflow: false };
+    } catch {
+      return { matrix: null, dim: 0, overflow: true };
+    }
   }, [text, moduleSize, margin]);
+
+  if (overflow) {
+    return (
+      <div className={`flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-cream-dark bg-cream/60 p-4 text-center ${className}`}>
+        <p className="text-xs text-forest-muted">QR code too long to render. Use the link below instead.</p>
+      </div>
+    );
+  }
 
   if (!matrix) return null;
 

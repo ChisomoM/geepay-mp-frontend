@@ -1,16 +1,20 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { QrCodeDisplay } from './QrCodeDisplay';
 import { useOrderPolling } from '../../hooks/useOrderPolling';
 import { formatCurrency } from '@/lib/utils';
 import { DEFAULT_CURRENCY } from '@/lib/locale';
+import { storeOrderTrackingPath } from '@/lib/storeRouting';
 
 export function PaymentQR({
   ussdPayload,
   order,
   storeId,
+  storeSlugParam,
   currency = DEFAULT_CURRENCY,
   brandColor = '#059669',
   onPaymentConfirmed,
+  isMock = false,
 }) {
   const [copied, setCopied] = useState(false);
   const orderId = order?.id;
@@ -18,7 +22,7 @@ export function PaymentQR({
   const { status, isPaid, confirmPaid, polling, error } = useOrderPolling(
     storeId,
     orderId,
-    Boolean(orderId),
+    Boolean(orderId) && !isMock,
   );
 
   const handleCopy = async () => {
@@ -31,6 +35,52 @@ export function PaymentQR({
     }
   };
 
+  const trackingLink = order?.id && storeSlugParam !== undefined && (
+    <Link
+      to={storeOrderTrackingPath(storeSlugParam, order.id)}
+      className="mt-3 inline-block text-xs font-medium underline"
+      style={{ color: brandColor }}
+    >
+      View receipt / track order
+    </Link>
+  );
+
+  // No real backend order exists for this — skip live payment polling
+  // (which would poll a real endpoint for an id it's never heard of) and
+  // show an immediate confirmation instead.
+  if (isMock) {
+    const payAtCounter = order?.payment_method === 'pay_at_counter';
+    return (
+      <div className="rounded-xl border-2 border-green-200 bg-green-50 p-6 text-center">
+        <div className="mb-2 text-4xl" aria-hidden="true">✅</div>
+        <h3 className="text-lg font-bold text-green-800">
+          {payAtCounter ? 'Order sent to the kitchen!' : 'Order placed!'}
+        </h3>
+        <p className="mt-1 text-sm text-green-700">
+          Order #{order?.order_number ?? order?.id?.slice(0, 8)}
+          {order?.table_number ? ` · Table ${order.table_number}` : ''}
+          {payAtCounter ? ' — pay your server when you’re ready.' : ' is being prepared.'}
+        </p>
+        {order && (
+          <p className="mt-2 text-sm font-semibold text-green-800">
+            {formatCurrency(order.total ?? order.total_amount, currency)}
+          </p>
+        )}
+        {trackingLink}
+        {onPaymentConfirmed && (
+          <button
+            type="button"
+            onClick={onPaymentConfirmed}
+            className="mt-4 block w-full rounded-lg px-6 py-2 text-sm font-semibold text-white"
+            style={{ backgroundColor: brandColor }}
+          >
+            Continue Shopping
+          </button>
+        )}
+      </div>
+    );
+  }
+
   if (isPaid) {
     return (
       <div className="rounded-xl border-2 border-green-200 bg-green-50 p-6 text-center">
@@ -39,6 +89,7 @@ export function PaymentQR({
         <p className="mt-1 text-sm text-green-700">
           Order #{order?.order_number ?? order?.id?.slice(0, 8)} is paid. Thank you!
         </p>
+        {trackingLink}
         {onPaymentConfirmed && (
           <button
             type="button"
@@ -126,6 +177,8 @@ export function PaymentQR({
           Could not verify payment. We&apos;ll keep checking automatically.
         </p>
       )}
+
+      {trackingLink && <div className="mt-3 text-center">{trackingLink}</div>}
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { MarketplaceProvider, MarketplaceBootstrap } from '@/lib/context/marketp
 
 import StorefrontPage from '@/(public)/storefront/StorefrontPage';
 import CheckoutPage from '@/(public)/checkout/CheckoutPage';
+import OrderTrackingPage from '@/(public)/orders/OrderTrackingPage';
 import PortalLoginPage from '@/(public)/login/PortalLoginPage';
 import PortalHomePage from './components/portal/PortalHomePage';
 import MerchantSelfRegisterPage from '@/(public)/register/MerchantSelfRegisterPage';
@@ -23,8 +24,12 @@ import MerchantOrdersPage from '@/(owner)/orders/OrdersPage';
 import MerchantAddBusinessPage from '@/(owner)/businesses/AddBusinessPage';
 import MerchantStoresPage from '@/(owner)/stores/StoresPage';
 import MerchantAddStorePage from '@/(owner)/stores/AddStorePage';
+import MerchantMenuCategoriesPage from '@/(owner)/menu/MenuCategoriesPage';
+import MerchantTablesPage from '@/(owner)/tables/TablesPage';
+import MerchantKitchenDisplayPage from '@/(owner)/orders/KitchenDisplayPage';
 
 import CustomerLedgerPage from '@/(customer)/ledger/LedgerPage';
+import CustomerOrderDetailPage from '@/(customer)/orders/CustomerOrderDetailPage';
 
 const MERCHANT_ROLES: AccountType[] = ['merchant', 'store_owner'];
 
@@ -36,6 +41,7 @@ export default function App() {
         <Route path="/checkout" element={<CheckoutPage />} />
         <Route path="/store/:store_slug" element={<StorefrontPage />} />
         <Route path="/store/:store_slug/checkout" element={<CheckoutPage />} />
+        <Route path="/store/:store_slug/orders/:orderId" element={<OrderTrackingPage />} />
       </Route>
 
       <Route path="/login" element={<PortalLoginPage />} />
@@ -47,6 +53,15 @@ export default function App() {
         element={
           <ProtectedRoute roles={['customer']}>
             <CustomerLedgerPage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/account/orders/:orderId"
+        element={
+          <ProtectedRoute roles={['customer']}>
+            <CustomerOrderDetailPage />
           </ProtectedRoute>
         }
       />
@@ -76,6 +91,9 @@ export default function App() {
         <Route path="owner/stores/new" element={<ProtectedRoute roles={MERCHANT_ROLES}><MerchantAddStorePage /></ProtectedRoute>} />
         <Route path="owner/products" element={<ProtectedRoute roles={MERCHANT_ROLES}><MerchantProductsPage /></ProtectedRoute>} />
         <Route path="owner/orders" element={<ProtectedRoute roles={MERCHANT_ROLES}><MerchantOrdersPage /></ProtectedRoute>} />
+        <Route path="owner/menu" element={<ProtectedRoute roles={MERCHANT_ROLES}><MerchantMenuCategoriesPage /></ProtectedRoute>} />
+        <Route path="owner/tables" element={<ProtectedRoute roles={MERCHANT_ROLES}><MerchantTablesPage /></ProtectedRoute>} />
+        <Route path="owner/kitchen" element={<ProtectedRoute roles={MERCHANT_ROLES}><MerchantKitchenDisplayPage /></ProtectedRoute>} />
         <Route path="owner/businesses/new" element={<ProtectedRoute roles={MERCHANT_ROLES}><MerchantAddBusinessPage /></ProtectedRoute>} />
 
         {/* Legacy redirect */}

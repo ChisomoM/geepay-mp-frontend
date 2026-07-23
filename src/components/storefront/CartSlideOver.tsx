@@ -3,7 +3,7 @@ import { useCart } from '@/lib/context/useCart';
 import { formatCurrency } from '@/lib/utils';
 import { storeCheckoutPath } from '@/lib/storeRouting';
 
-export function CartSlideOver({ storeSlugParam, brandColor, currency }) {
+export function CartSlideOver({ storeSlugParam, brandColor, currency, tableParam }) {
   const {
     items,
     isOpen,
@@ -13,7 +13,8 @@ export function CartSlideOver({ storeSlugParam, brandColor, currency }) {
     totals,
   } = useCart();
 
-  const checkoutPath = storeCheckoutPath(storeSlugParam);
+  const basePath = storeCheckoutPath(storeSlugParam);
+  const checkoutPath = tableParam ? `${basePath}?table=${encodeURIComponent(tableParam)}` : basePath;
 
   if (!isOpen) return null;
 

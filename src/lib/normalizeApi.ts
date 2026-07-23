@@ -2,6 +2,9 @@ import type { Store } from '@/types/store';
 import type { Product } from '@/types/product';
 import type { Order } from '@/types/order';
 import type { Membership } from '@/types/membership';
+import type { MenuCategory } from '@/types/menuCategory';
+import type { ModifierGroup } from '@/types/modifier';
+import type { Table } from '@/types/table';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -45,6 +48,18 @@ export function normalizeOrderList(response: any): Order[] {
 
 export function normalizeMembershipList(response: any): Membership[] {
   return pickArray<Membership>(response, ['memberships', 'merchant_memberships', 'items', 'data']);
+}
+
+export function normalizeMenuCategoryList(response: any): MenuCategory[] {
+  return pickArray<MenuCategory>(response, ['menu_categories', 'items', 'data']);
+}
+
+export function normalizeModifierGroupList(response: any): ModifierGroup[] {
+  return pickArray<ModifierGroup>(response, ['modifier_groups', 'items', 'data']);
+}
+
+export function normalizeTableList(response: any): Table[] {
+  return pickArray<Table>(response, ['tables', 'items', 'data']);
 }
 
 export function normalizeOwnerList(response: any) {

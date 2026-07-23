@@ -10,6 +10,12 @@ export const FALLBACK_STORE_TYPES = [
 
 export const MANAGER_PLUS_ROLES = ['owner', 'admin', 'manager'];
 
+/**
+ * Food-store staff roles — branch-scoped, kept separate from
+ * MANAGER_PLUS_ROLES since they must not grant store-creation/admin access.
+ */
+export const FOOD_STAFF_ROLES = ['waiter', 'kitchen'];
+
 export function normalizeStoreTypes(response) {
   const raw = Array.isArray(response)
     ? response
@@ -26,4 +32,10 @@ export function normalizeStoreTypes(response) {
 export function canCreateStore(role) {
   if (!role) return true;
   return MANAGER_PLUS_ROLES.includes(String(role).toLowerCase());
+}
+
+export function canManageKitchenOrders(role) {
+  if (!role) return false;
+  const normalized = String(role).toLowerCase();
+  return MANAGER_PLUS_ROLES.includes(normalized) || FOOD_STAFF_ROLES.includes(normalized);
 }

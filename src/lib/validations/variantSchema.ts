@@ -67,12 +67,17 @@ export function computeVariantPrice(basePrice: unknown, variant: any) {
   return price + adjustment;
 }
 
-export function cartLineKey(productId: unknown, variantId: unknown, attributes: Record<string, unknown> | undefined) {
+export function cartLineKey(
+  productId: unknown,
+  variantId: unknown,
+  attributes: Record<string, unknown> | undefined,
+  modifierKey = '',
+) {
   const attrKey = attributes
     ? Object.entries(attributes)
         .sort(([a], [b]) => a.localeCompare(b))
         .map(([k, v]) => `${k}:${v}`)
         .join('|')
     : '';
-  return `${productId}:${variantId ?? 'base'}:${attrKey}`;
+  return `${productId}:${variantId ?? 'base'}:${attrKey}:${modifierKey}`;
 }

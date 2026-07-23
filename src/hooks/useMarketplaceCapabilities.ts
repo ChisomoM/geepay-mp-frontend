@@ -39,8 +39,10 @@ export function useMarketplaceCapabilities(store) {
         category === STORE_CATEGORIES.FOOD_BEVERAGE ||
         category === STORE_CATEGORIES.ON_SITE_SERVICE ||
         category === STORE_CATEGORIES.PHYSICAL_GOODS,
+      supportsDineIn: category === STORE_CATEGORIES.FOOD_BEVERAGE,
       supportsVariants: true,
-      getNextStatus: (current) => getNextStatuses(category, current),
+      getNextStatus: (current, fulfillmentType?: string) =>
+        getNextStatuses(category, current, fulfillmentType),
     };
   }, [store]);
 }

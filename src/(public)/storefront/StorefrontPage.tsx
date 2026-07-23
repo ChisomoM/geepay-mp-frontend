@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { useCart } from '@/lib/context/useCart';
 import { storefrontApi } from '@/lib/api/services';
 import { resolveStoreSlug } from '@/lib/storeRouting';
 import { useAsync } from '@/hooks/useAsync';
+import { useMarketplaceCapabilities } from '@/hooks/useMarketplaceCapabilities';
 import { getStoreTheme } from '@/lib/utils';
 import { DEFAULT_CURRENCY } from '@/lib/locale';
 import { StoreNavbar } from '@/components/storefront/landing/StoreNavbar';
@@ -13,6 +14,7 @@ import { BrandBanner } from '@/components/storefront/landing/BrandBanner';
 import { FeaturePills } from '@/components/storefront/landing/FeaturePills';
 import { CategoryGrid } from '@/components/storefront/landing/CategoryGrid';
 import { ShopGrid } from '@/components/storefront/landing/ShopGrid';
+import { MenuCategoryBrowser } from '@/components/storefront/landing/MenuCategoryBrowser';
 import { BestSellersPreview } from '@/components/storefront/landing/BestSellersPreview';
 import { StoreFooter } from '@/components/storefront/landing/StoreFooter';
 import { CartSlideOver } from '@/components/storefront/CartSlideOver';
@@ -21,6 +23,8 @@ import { ErrorState } from '@/components/common/ErrorState';
 
 export default function StorefrontPage() {
   const { store_slug: storeSlugParam } = useParams();
+  const [searchParams] = useSearchParams();
+  const tableParam = searchParams.get('table');
   const { initStore, addItem, store } = useCart();
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -54,6 +58,7 @@ export default function StorefrontPage() {
 
   const { primary: brandColor } = getStoreTheme(store ?? storeData);
   const currency = storeData?.currency ?? DEFAULT_CURRENCY;
+  const capabilities = useMarketplaceCapabilities(storeData);
 
   if (storeLoading) {
     return (
@@ -83,6 +88,12 @@ export default function StorefrontPage() {
     <div id="top" className="min-h-screen bg-cream">
       <StoreNavbar store={storeData} onSearch={setSearchQuery} />
 
+      {capabilities.isFood && tableParam && (
+        <div className="bg-forest px-4 py-2 text-center text-sm font-medium text-cream">
+          Ordering for Table {tableParam}
+        </div>
+      )}
+
       <HeroSection store={storeData} />
 
       <BestsellingSection
@@ -108,21 +119,47 @@ export default function StorefrontPage() {
       <section id="shop" className="mx-auto max-w-7xl px-4 py-16 lg:px-8">
         <div className="mb-10 text-center">
           <p className="text-xs font-medium uppercase tracking-widest text-forest-muted">
-            Full Collection
+            {capabilities.isFood ? 'Our Menu' : 'Full Collection'}
           </p>
           <h2 className="mt-2 font-serif text-3xl text-charcoal sm:text-4xl">
-            Shop <em className="not-italic text-forest">All Products</em>
+            {capabilities.isFood ? (
+              <>Explore the <em className="not-italic text-forest">Menu</em></>
+            ) : (
+              <>Shop <em className="not-italic text-forest">All Products</em></>
+            )}
           </h2>
         </div>
-        <ShopGrid
-          products={products}
-          currency={currency}
-          onAdd={addItem}
-          loading={productsLoading}
-          error={productsError}
-          onRetry={retryProducts}
-          searchQuery={searchQuery}
-        />
+        {capabilities.isFood ? (
+          productsLoading || productsError ? (
+            <ShopGrid
+              products={products}
+              currency={currency}
+              onAdd={addItem}
+              loading={productsLoading}
+              error={productsError}
+              onRetry={retryProducts}
+              searchQuery={searchQuery}
+            />
+          ) : (
+            <MenuCategoryBrowser
+              storeId={storeId}
+              products={products}
+              currency={currency}
+              onAdd={addItem}
+              searchQuery={searchQuery}
+            />
+          )
+        ) : (
+          <ShopGrid
+            products={products}
+            currency={currency}
+            onAdd={addItem}
+            loading={productsLoading}
+            error={productsError}
+            onRetry={retryProducts}
+            searchQuery={searchQuery}
+          />
+        )}
       </section>
 
       <BestSellersPreview products={products} currency={currency} onAdd={addItem} />
@@ -133,6 +170,7 @@ export default function StorefrontPage() {
         storeSlugParam={storeSlugParam}
         brandColor={brandColor}
         currency={currency}
+        tableParam={tableParam}
       />
     </div>
   );

@@ -3,6 +3,7 @@ import { ownerApi } from '@/lib/api/services';
 import { useRealtimeOrders } from '@/lib/context/useRealtimeOrder';
 import { useMarketplace } from '@/lib/context/useMarketplace';
 import { useMarketplaceCapabilities } from '@/hooks/useMarketplaceCapabilities';
+import { DINE_IN_KANBAN_LANES } from '@/lib/workflows';
 import { FoodOrderKanban } from './FoodOrderKanban';
 import { OrderKanban } from '../dashboard/OwnerPanels';
 import { Button } from '@/components/ui/button';
@@ -59,13 +60,27 @@ export function OrderWorkflowBoard() {
       </div>
 
       {capabilities.isFood && capabilities.kanbanLanes ? (
-        <FoodOrderKanban
-          orders={orders}
-          lanes={capabilities.kanbanLanes}
-          getNextStatus={capabilities.getNextStatus}
-          onStatusChange={handleStatusChange}
-          store={selectedStore}
-        />
+        <div className="space-y-6">
+          <FoodOrderKanban
+            orders={orders.filter((o) => o.fulfillment_type !== 'dine_in')}
+            lanes={capabilities.kanbanLanes}
+            getNextStatus={capabilities.getNextStatus}
+            onStatusChange={handleStatusChange}
+            store={selectedStore}
+          />
+          {orders.some((o) => o.fulfillment_type === 'dine_in') && (
+            <div>
+              <h2 className="mb-3 text-sm font-semibold text-charcoal">Dine-in</h2>
+              <FoodOrderKanban
+                orders={orders.filter((o) => o.fulfillment_type === 'dine_in')}
+                lanes={DINE_IN_KANBAN_LANES}
+                getNextStatus={capabilities.getNextStatus}
+                onStatusChange={handleStatusChange}
+                store={selectedStore}
+              />
+            </div>
+          )}
+        </div>
       ) : (
         <OrderKanban
           storeId={selectedStoreId}

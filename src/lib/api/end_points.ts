@@ -67,6 +67,26 @@ export const API = {
   GET_PAYMENT_QR: '/stores/:storeId/orders/:orderId/payment-qr',
   GET_STORE_ORDER: '/stores/:storeId/orders/:orderId',
   UPDATE_STORE_ORDER_STATUS: '/stores/:storeId/orders/:orderId/status',
+
+  // Reserved for future geepay-nfs endpoints — served via src/lib/mockData/*
+  // until the backend ships these. Documents the intended contract.
+  LIST_OWNER_MENU_CATEGORIES: '/owner/stores/:storeId/menu-categories',
+  CREATE_OWNER_MENU_CATEGORY: '/owner/stores/:storeId/menu-categories',
+  UPDATE_OWNER_MENU_CATEGORY: '/owner/stores/:storeId/menu-categories/:categoryId',
+  DELETE_OWNER_MENU_CATEGORY: '/owner/stores/:storeId/menu-categories/:categoryId',
+  LIST_STORE_MENU_CATEGORIES: '/stores/:storeId/menu-categories',
+
+  LIST_OWNER_MODIFIER_GROUPS: '/owner/stores/:storeId/modifier-groups',
+  CREATE_OWNER_MODIFIER_GROUP: '/owner/stores/:storeId/modifier-groups',
+  UPDATE_OWNER_MODIFIER_GROUP: '/owner/stores/:storeId/modifier-groups/:groupId',
+  DELETE_OWNER_MODIFIER_GROUP: '/owner/stores/:storeId/modifier-groups/:groupId',
+  LIST_STORE_MODIFIER_GROUPS: '/stores/:storeId/modifier-groups',
+
+  LIST_OWNER_TABLES: '/owner/stores/:storeId/tables',
+  CREATE_OWNER_TABLE: '/owner/stores/:storeId/tables',
+  UPDATE_OWNER_TABLE: '/owner/stores/:storeId/tables/:tableId',
+  DELETE_OWNER_TABLE: '/owner/stores/:storeId/tables/:tableId',
+  LIST_STORE_TABLES: '/stores/:storeId/tables',
 } as const;
 
 export type ApiRouteKey = keyof typeof API;

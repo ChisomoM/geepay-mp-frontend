@@ -7,6 +7,12 @@ import {
   normalizeStoreList,
   findStoreBySlug,
 } from '../../normalizeApi';
+import { menuCategoryCollection, getProductCategoryMap } from '@/lib/mockData/menuCategories.mock';
+import { listModifierGroupsForProduct } from '@/lib/mockData/modifierGroups.mock';
+import { tableCollection } from '@/lib/mockData/tables.mock';
+import type { MenuCategory } from '@/types/menuCategory';
+import type { ModifierGroup } from '@/types/modifier';
+import type { Table } from '@/types/table';
 
 export const StorefrontService = {
   listStoreTypes: () => secureApi.get(getRoute('LIST_STORE_TYPES'), { auth: false }),
@@ -51,6 +57,17 @@ export const StorefrontService = {
 
   updateOrderStatus: (storeId: string, orderId: string, payload: unknown) =>
     secureApi.patch(getRoute('UPDATE_STORE_ORDER_STATUS', { storeId, orderId }), payload),
+
+  // TODO(backend): swap for secureApi.get(getRoute('LIST_STORE_MENU_CATEGORIES', {storeId})) once geepay-nfs ships this.
+  listMenuCategories: (storeId: string): Promise<MenuCategory[]> => menuCategoryCollection.list(storeId),
+  getProductCategoryMap: (storeId: string) => getProductCategoryMap(storeId),
+
+  // TODO(backend): swap for secureApi.get(getRoute('LIST_STORE_MODIFIER_GROUPS', {storeId})) once geepay-nfs ships this.
+  listModifierGroups: (storeId: string, productId: string, productName = ''): Promise<ModifierGroup[]> =>
+    listModifierGroupsForProduct(storeId, productId, productName),
+
+  // TODO(backend): swap for secureApi.get(getRoute('LIST_STORE_TABLES', {storeId})) once geepay-nfs ships this.
+  listTables: (storeId: string): Promise<Table[]> => tableCollection.list(storeId),
 };
 
 export default StorefrontService;

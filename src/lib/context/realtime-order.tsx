@@ -1,5 +1,6 @@
 import { useState, useCallback, useRef, useEffect, useMemo, type ReactNode } from 'react';
 import { ownerApi, normalizeOrdersResponse } from '@/lib/api/services';
+import { listDineInOrders } from '@/lib/mockData/dineInOrders.mock';
 import { RealtimeOrderContext, type RealtimeOrderContextValue } from './RealtimeOrderContext';
 
 const POLL_MS = 5000;
@@ -58,9 +59,23 @@ export function RealtimeOrderProvider({
     try {
       const data = await ownerApi.listOrders(storeId);
       const list = normalizeOrdersResponse(data);
-      setOrders(list);
 
-      const alertOrders = list.filter((o: any) => ALERT_STATUSES.has(o.status ?? 'pending_payment'));
+      // Merge in any locally-created mock dine-in orders (from the checkout
+      // fallback) so they show up on the live board too. No-op for stores
+      // that never had one created — best-effort, never blocks the real fetch.
+      let merged = list;
+      try {
+        const mockOrders = await listDineInOrders(storeId);
+        if (mockOrders.length) {
+          const knownIds = new Set(list.map((o: any) => o.id));
+          merged = [...list, ...mockOrders.filter((o: any) => !knownIds.has(o.id))];
+        }
+      } catch {
+        /* mock merge is best-effort */
+      }
+      setOrders(merged);
+
+      const alertOrders = merged.filter((o: any) => ALERT_STATUSES.has(o.status ?? 'pending_payment'));
       const hasNew = alertOrders.some((o: any) => !knownIdsRef.current.has(o.id));
       alertOrders.forEach((o: any) => knownIdsRef.current.add(o.id));
 

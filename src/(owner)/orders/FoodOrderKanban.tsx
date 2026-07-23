@@ -6,7 +6,9 @@ import { Modal } from '@/components/shared/Modal';
 
 function OrderCard({ order, onAdvance, nextStatus, laneColor }) {
   const total = order.total ?? order.total_amount;
+  const isDineIn = order.fulfillment_type === 'dine_in';
   const isDelivery = order.fulfillment_type === 'delivery';
+  const payAtCounter = order.payment_method === 'pay_at_counter';
 
   return (
     <li className={`rounded-xl border border-cream-dark bg-white p-3 shadow-sm border-t-2 ${laneColor}`}>
@@ -17,9 +19,16 @@ function OrderCard({ order, onAdvance, nextStatus, laneColor }) {
           </p>
           <p className="text-xs text-forest-muted">{order.customer_phone ?? '—'}</p>
         </div>
-        <span className="rounded-full bg-cream px-2 py-0.5 text-[10px] font-medium uppercase text-forest-muted">
-          {isDelivery ? 'Delivery' : 'Pickup'}
-        </span>
+        <div className="flex flex-col items-end gap-1">
+          <span className="rounded-full bg-cream px-2 py-0.5 text-[10px] font-medium uppercase text-forest-muted">
+            {isDineIn ? `Table ${order.table_number ?? '—'}` : isDelivery ? 'Delivery' : 'Pickup'}
+          </span>
+          {payAtCounter && (
+            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium uppercase text-amber-800">
+              Pay at counter
+            </span>
+          )}
+        </div>
       </div>
       <p className="mt-2 font-medium text-charcoal">{formatCurrency(total)}</p>
       {order.notes && <p className="mt-1 text-xs text-forest-muted">{order.notes}</p>}
@@ -143,7 +152,7 @@ export function FoodOrderKanban({ orders, lanes, getNextStatus, onStatusChange, 
                 <li className="py-8 text-center text-xs text-forest-muted">No orders</li>
               ) : (
                 grouped[lane.key].map((order) => {
-                  const next = getNextStatus?.(order.status ?? 'pending_payment')?.[0];
+                  const next = getNextStatus?.(order.status ?? 'pending_payment', order.fulfillment_type)?.[0];
                   return (
                     <OrderCard
                       key={order.id}

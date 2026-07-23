@@ -270,4 +270,15 @@ export function generateQrMatrix(text) {
   return encodeMatrix(text);
 }
 
+/**
+ * Max byte-mode payload this encoder can safely fit (version 4, ECC level M),
+ * minus mode/length header + terminator overhead that chooseVersion's raw
+ * codeword check doesn't account for.
+ */
+export const MAX_QR_TEXT_LENGTH = NUM_DATA_CODEWORDS[4][ECC_LEVEL] - 2;
+
+export function estimateQrCapacityBytes() {
+  return MAX_QR_TEXT_LENGTH;
+}
+
 export default generateQrMatrix;
