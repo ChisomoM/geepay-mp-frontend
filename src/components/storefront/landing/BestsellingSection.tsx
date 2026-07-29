@@ -3,7 +3,7 @@ import { ProductCard } from './ProductCard';
 import { ProductGridSkeleton } from '../../common/Skeleton';
 import { ErrorState } from '../../common/ErrorState';
 
-import { normalizeProductList } from '@/lib/normalizeApi';
+import { normalizeProductList, getStorefrontSettings } from '@/lib/normalizeApi';
 
 export function BestsellingSection({
   products,
@@ -13,10 +13,14 @@ export function BestsellingSection({
   error,
   onRetry,
   searchQuery = '',
+  store,
 }) {
   const scrollRef = useRef(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
+  const settings = getStorefrontSettings(store);
+  const eyebrow = settings.featured_eyebrow?.trim() || 'Popular picks';
+  const title = settings.featured_title?.trim() || 'Featured items';
 
   const list = normalizeProductList(products);
   const filtered = searchQuery
@@ -42,19 +46,18 @@ export function BestsellingSection({
   return (
     <section id="bestsellers" className="mx-auto max-w-7xl px-4 py-16 lg:px-8">
       <div className="mb-2 text-center text-xs font-medium uppercase tracking-widest text-forest-muted">
-        Eco Essentials · Planet-Friendly
+        {eyebrow}
       </div>
 
       <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
         <h2 className="font-serif text-3xl text-charcoal sm:text-4xl lg:text-5xl">
-          Bestselling <span className="text-forest-muted">✧</span>{' '}
-          <em className="not-italic text-forest">Products</em>
+          {title}
         </h2>
         <a
           href="#shop"
           className="text-sm font-medium text-forest underline-offset-4 hover:underline"
         >
-          More products →
+          View all →
         </a>
       </div>
 
@@ -95,7 +98,7 @@ export function BestsellingSection({
           <div
             ref={scrollRef}
             onScroll={updateScrollButtons}
-            className="scrollbar-hide grid grid-cols-1 gap-4 sm:grid-cols-2 lg:flex lg:gap-5 lg:overflow-x-auto lg:pb-2"
+            className="scrollbar-hide grid grid-cols-2 gap-3 sm:grid-cols-3 lg:flex lg:gap-4 lg:overflow-x-auto lg:pb-2"
           >
             {filtered.map((product, index) => (
               <div key={product.id} className="lg:min-w-[260px] lg:max-w-[280px] lg:shrink-0">

@@ -5,6 +5,7 @@ import { customerApi } from '@/lib/api/services';
 import { formatCurrency } from '@/lib/utils';
 import { ErrorState } from '@/components/common/ErrorState';
 import { TableSkeleton } from '@/components/common/Skeleton';
+import { AccountNav } from '@/components/customer/AccountNav';
 import { STATUS_LABELS } from '@/lib/workflows';
 import { DEFAULT_LOCALE } from '@/lib/locale';
 
@@ -25,11 +26,14 @@ export default function CustomerLedgerPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-4 md:p-8">
-      <header>
-        <h1 className="text-2xl font-bold text-charcoal">Purchase Ledger</h1>
-        <p className="mt-1 text-sm text-forest-muted">
-          Track orders, payments, and transaction receipts across marketplace stores.
-        </p>
+      <header className="space-y-4">
+        <div>
+          <h1 className="text-2xl font-bold text-charcoal">Purchase Ledger</h1>
+          <p className="mt-1 text-sm text-forest-muted">
+            Track orders, payments, and transaction receipts across marketplace stores.
+          </p>
+        </div>
+        <AccountNav />
       </header>
 
       {loading ? (

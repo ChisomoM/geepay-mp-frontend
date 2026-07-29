@@ -1,13 +1,23 @@
 import { Link } from 'react-router-dom';
-import { getStoreImageUrl } from '@/lib/normalizeApi';
+import { getStoreLogoUrl } from '@/lib/normalizeApi';
 import { useState } from 'react';
 import { useCart } from '@/lib/context/useCart';
-const NAV_LINKS = [
+import { marketplaceHomePath } from '@/lib/storeRouting';
+
+const RETAIL_NAV_LINKS = [
   { label: 'Shop', href: '#shop' },
-  { label: 'Bestsellers', href: '#bestsellers' },
-  { label: 'Gallery', href: '#categories' },
+  { label: 'Featured', href: '#bestsellers' },
   { label: 'About', href: '#about' },
 ];
+
+const FOOD_NAV_LINKS = [
+  { label: 'Menu', href: '#shop' },
+  { label: 'Featured', href: '#bestsellers' },
+  { label: 'About', href: '#about' },
+];
+
+const DINE_IN_NAV_LINKS = [{ label: 'Menu', href: '#shop' }];
+
 function CartIcon() {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -24,11 +34,12 @@ function SearchIcon() {
   );
 }
 
-export function StoreNavbar({ store, onSearch }) {
+export function StoreNavbar({ store, onSearch, dineInMode = false, isFood = false }) {
   const { totals, toggleCart } = useCart();
   const [search, setSearch] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
-  const storeImage = getStoreImageUrl(store);
+  const storeImage = getStoreLogoUrl(store);
+  const navLinks = dineInMode ? DINE_IN_NAV_LINKS : isFood ? FOOD_NAV_LINKS : RETAIL_NAV_LINKS;
   const handleSearch = (e) => {
     e.preventDefault();
     onSearch?.(search.trim());
@@ -39,7 +50,15 @@ export function StoreNavbar({ store, onSearch }) {
       <div className="mx-auto max-w-7xl px-4 py-4 lg:px-8">
         <div className="hidden items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr]">
           <nav className="flex items-center gap-6" aria-label="Main">
-            {NAV_LINKS.map((link) => (
+            {!dineInMode && (
+              <Link
+                to={marketplaceHomePath()}
+                className="text-sm font-medium text-charcoal/80 transition hover:text-forest"
+              >
+                All stores
+              </Link>
+            )}
+            {navLinks.map((link) => (
               <a
                 key={link.label}
                 href={link.href}
@@ -60,7 +79,7 @@ export function StoreNavbar({ store, onSearch }) {
             <form onSubmit={handleSearch} className="relative hidden lg:block">
               <input
                 type="search"
-                placeholder="Search Product..."
+                placeholder={isFood || dineInMode ? 'Search menu…' : 'Search…'}
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value);
@@ -73,12 +92,14 @@ export function StoreNavbar({ store, onSearch }) {
               </span>
             </form>
 
-            <Link
-              to="/login"
-              className="hidden rounded-full border border-forest/25 px-4 py-2 text-sm font-semibold text-forest transition hover:border-forest hover:bg-sage-light sm:inline-flex"
-            >
-              Login
-            </Link>
+            {!dineInMode && (
+              <Link
+                to="/login"
+                className="hidden rounded-full border border-forest/25 px-4 py-2 text-sm font-semibold text-forest transition hover:border-forest hover:bg-sage-light sm:inline-flex"
+              >
+                Merchant login
+              </Link>
+            )}
 
             <button
               type="button"
@@ -96,7 +117,6 @@ export function StoreNavbar({ store, onSearch }) {
           </div>
         </div>
 
-        {/* Mobile header */}
         <div className="flex items-center justify-between md:hidden">
           <button
             type="button"
@@ -114,7 +134,10 @@ export function StoreNavbar({ store, onSearch }) {
             </svg>
           </button>
 
-          <a href="#top" className="font-serif text-xl font-semibold text-forest">
+          <a href="#top" className="flex items-center gap-2 font-serif text-xl font-semibold text-forest">
+            {storeImage ? (
+              <img src={storeImage} alt="" className="h-8 w-8 rounded-full object-cover" />
+            ) : null}
             {store.name}
           </a>
 
@@ -135,7 +158,16 @@ export function StoreNavbar({ store, onSearch }) {
 
         {menuOpen && (
           <nav className="mt-4 flex flex-col gap-3 border-t border-cream-dark pt-4 md:hidden">
-            {NAV_LINKS.map((link) => (
+            {!dineInMode && (
+              <Link
+                to={marketplaceHomePath()}
+                onClick={() => setMenuOpen(false)}
+                className="text-sm font-medium text-charcoal/80"
+              >
+                All stores
+              </Link>
+            )}
+            {navLinks.map((link) => (
               <a
                 key={link.label}
                 href={link.href}
@@ -145,17 +177,19 @@ export function StoreNavbar({ store, onSearch }) {
                 {link.label}
               </a>
             ))}
-            <Link
-              to="/login"
-              onClick={() => setMenuOpen(false)}
-              className="rounded-full border border-forest/25 px-4 py-2.5 text-center text-sm font-semibold text-forest"
-            >
-              Login
-            </Link>
+            {!dineInMode && (
+              <Link
+                to="/login"
+                onClick={() => setMenuOpen(false)}
+                className="rounded-full border border-forest/25 px-4 py-2.5 text-center text-sm font-semibold text-forest"
+              >
+                Merchant login
+              </Link>
+            )}
             <form onSubmit={handleSearch} className="relative">
               <input
                 type="search"
-                placeholder="Search Product..."
+                placeholder={isFood || dineInMode ? 'Search menu…' : 'Search…'}
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value);

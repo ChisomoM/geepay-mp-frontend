@@ -11,9 +11,15 @@ export interface Product {
   id: string;
   store_id?: string;
   name: string;
+  description?: string | null;
+  sku?: string | null;
   price?: number | string;
-  image_url?: string;
+  image_url?: string | null;
+  is_active?: boolean;
+  stock_quantity?: number;
+  variant_mode?: string;
   attribute_schema?: unknown[];
   variants?: ProductVariant[];
+  menu_category_id?: string | null;
   [key: string]: any;
 }

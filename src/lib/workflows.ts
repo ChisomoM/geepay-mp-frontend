@@ -60,13 +60,12 @@ export const FOOD_KANBAN_LANES = [
   { key: 'out', label: 'Out for Delivery / Pickup', statuses: ['dispatched'] },
 ];
 
-/** Dine-in orders never go through delivery dispatch — they get their own tail. */
+/** Dine-in uses real FOOD_BEVERAGE statuses (labels differ in kitchen UI). */
 export const DINE_IN_TRANSITIONS = [
   'pending_payment',
   'paid',
   'preparing',
-  'ready_to_serve',
-  'served',
+  'ready_for_dispatch',
   'completed',
   'cancelled',
 ];
@@ -74,8 +73,8 @@ export const DINE_IN_TRANSITIONS = [
 export const DINE_IN_KANBAN_LANES = [
   { key: 'incoming', label: 'Incoming / New', statuses: ['pending_payment', 'paid'] },
   { key: 'preparing', label: 'In Preparation', statuses: ['preparing'] },
-  { key: 'ready', label: 'Ready to Serve', statuses: ['ready_to_serve'] },
-  { key: 'served', label: 'Served', statuses: ['served'] },
+  { key: 'ready', label: 'Ready to Serve', statuses: ['ready_for_dispatch'] },
+  { key: 'served', label: 'Served', statuses: ['completed'] },
 ];
 
 export const SERVICE_KANBAN_LANES = [
@@ -99,9 +98,23 @@ export const STATUS_LABELS = {
   job_in_progress: 'Job In Progress',
   completed: 'Completed',
   cancelled: 'Cancelled',
-  ready_to_serve: 'Ready to Serve',
-  served: 'Served',
 };
+
+/** Guest-facing labels for dine-in kitchen progress. */
+export const DINE_IN_STATUS_LABELS = {
+  ...STATUS_LABELS,
+  paid: 'Received',
+  preparing: 'Preparing',
+  ready_for_dispatch: 'Ready to serve',
+  completed: 'Served',
+};
+
+export function statusLabelForOrder(order) {
+  if (order?.fulfillment_type === 'dine_in') {
+    return DINE_IN_STATUS_LABELS[order.status] ?? STATUS_LABELS[order.status] ?? order.status;
+  }
+  return STATUS_LABELS[order?.status] ?? order?.status ?? 'Pending';
+}
 
 export function getNextStatuses(category, currentStatus, fulfillmentType?: string) {
   const flow =

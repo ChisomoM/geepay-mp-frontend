@@ -25,14 +25,14 @@ function GeepayLogo({ className = 'h-10 w-10' }) {
       aria-hidden="true"
     >
       <svg viewBox="0 0 40 40" className="h-6 w-6" fill="none">
-        <circle cx="20" cy="20" r="14" stroke="#e4ebe0" strokeWidth="2" />
+        <circle cx="20" cy="20" r="14" stroke="#D1D2EF" strokeWidth="2" />
         <path
           d="M20 8a12 12 0 0 1 0 24"
-          fill="#3d5c50"
-          stroke="#e4ebe0"
+          fill="#00afeb"
+          stroke="#D1D2EF"
           strokeWidth="1.5"
         />
-        <circle cx="20" cy="20" r="4" fill="#f7f4ef" />
+        <circle cx="20" cy="20" r="4" fill="#ECECF8" />
       </svg>
     </div>
   );
@@ -85,13 +85,17 @@ function BrandPanel() {
 }
 
 export default function PortalLoginPage() {
-  const { login, isAuthenticated, loading, error } = useAuth();
+  const { login, employeeLogin, isAuthenticated, loading, error } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const from = location.state?.from?.pathname ?? '/portal';
 
+  const [mode, setMode] = useState<'owner' | 'employee'>('owner');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [merchantId, setMerchantId] = useState('');
+  const [employeeNumber, setEmployeeNumber] = useState('');
+  const [pin, setPin] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [localError, setLocalError] = useState(null);
 
@@ -104,7 +108,15 @@ export default function PortalLoginPage() {
     setSubmitting(true);
     setLocalError(null);
     try {
-      await login(email, password);
+      if (mode === 'employee') {
+        await employeeLogin({
+          merchant_id: merchantId.trim() || undefined,
+          employee_number: employeeNumber.trim(),
+          pin,
+        });
+      } else {
+        await login(email, password);
+      }
       navigate(from, { replace: true });
     } catch (err) {
       setLocalError(err);
@@ -146,7 +158,26 @@ export default function PortalLoginPage() {
               </p>
             </div>
 
+            <div className="mb-6 flex rounded-xl border border-cream-dark p-1">
+              <button
+                type="button"
+                className={`flex-1 rounded-lg py-2 text-sm font-medium ${mode === 'owner' ? 'bg-forest text-white' : 'text-forest-muted'}`}
+                onClick={() => setMode('owner')}
+              >
+                Owner / Admin
+              </button>
+              <button
+                type="button"
+                className={`flex-1 rounded-lg py-2 text-sm font-medium ${mode === 'employee' ? 'bg-forest text-white' : 'text-forest-muted'}`}
+                onClick={() => setMode('employee')}
+              >
+                Employee PIN
+              </button>
+            </div>
+
             <form onSubmit={handleSubmit} className="space-y-5">
+              {mode === 'owner' ? (
+                <>
               <div>
                 <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-charcoal">
                   Email
@@ -172,6 +203,57 @@ export default function PortalLoginPage() {
                 autoComplete="current-password"
                 className="w-full rounded-xl border border-cream-dark bg-white px-4 py-3 text-sm text-charcoal placeholder:text-gray-400 focus:border-forest/40 focus:outline-none focus:ring-2 focus:ring-forest/15"
               />
+                </>
+              ) : (
+                <>
+                  <div>
+                    <label htmlFor="merchantId" className="mb-1.5 block text-sm font-medium text-charcoal">
+                      Business ID
+                    </label>
+                    <input
+                      id="merchantId"
+                      required
+                      placeholder="Your merchant UUID"
+                      value={merchantId}
+                      onChange={(e) => setMerchantId(e.target.value)}
+                      className="w-full rounded-xl border border-cream-dark bg-white px-4 py-3 text-sm font-mono text-charcoal focus:border-forest/40 focus:outline-none focus:ring-2 focus:ring-forest/15"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="employeeNumber" className="mb-1.5 block text-sm font-medium text-charcoal">
+                      Employee ID
+                    </label>
+                    <input
+                      id="employeeNumber"
+                      required
+                      inputMode="numeric"
+                      pattern="\d{6}"
+                      maxLength={6}
+                      placeholder="123456"
+                      value={employeeNumber}
+                      onChange={(e) => setEmployeeNumber(e.target.value)}
+                      className="w-full rounded-xl border border-cream-dark bg-white px-4 py-3 text-sm font-mono text-charcoal focus:border-forest/40 focus:outline-none focus:ring-2 focus:ring-forest/15"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="pin" className="mb-1.5 block text-sm font-medium text-charcoal">
+                      PIN
+                    </label>
+                    <input
+                      id="pin"
+                      type="password"
+                      required
+                      inputMode="numeric"
+                      pattern="\d{4,6}"
+                      maxLength={6}
+                      autoComplete="off"
+                      value={pin}
+                      onChange={(e) => setPin(e.target.value)}
+                      className="w-full rounded-xl border border-cream-dark bg-white px-4 py-3 text-sm font-mono text-charcoal focus:border-forest/40 focus:outline-none focus:ring-2 focus:ring-forest/15"
+                    />
+                  </div>
+                </>
+              )}
 
               {displayError && !loading && (
                 <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
@@ -193,10 +275,16 @@ export default function PortalLoginPage() {
               </button>
 
               <p className="text-center text-sm text-forest-muted">
+                {mode === 'owner' ? (
+                  <>
                 Need an account?{' '}
                 <Link to="/register/merchant" className="font-medium text-forest underline-offset-2 hover:underline">
                   Register your business
                 </Link>
+                  </>
+                ) : (
+                  <>Ask your manager for your 6-digit employee ID and PIN.</>
+                )}
               </p>
             </form>
           </div>

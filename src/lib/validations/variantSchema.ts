@@ -12,6 +12,8 @@ export const ATTRIBUTE_TYPES = {
 
 /** Infer attribute schema from product variants when explicit schema absent. */
 export function inferAttributeSchema(product: any) {
+  // Backend uses attributes_schema; some clients send attribute_schema.
+  if (product?.attributes_schema?.length) return product.attributes_schema;
   if (product?.attribute_schema?.length) return product.attribute_schema;
 
   const variants = product?.variants ?? [];

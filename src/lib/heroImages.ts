@@ -1,4 +1,4 @@
-import { getStoreImageUrl } from '@/lib/normalizeApi';
+import { getStoreBannerUrl, getStoreImageUrl, getStorefrontSettings } from '@/lib/normalizeApi';
 
 /** Local hero slide URLs, served from public/images/hero/. */
 export const HERO_IMAGES = [
@@ -12,7 +12,18 @@ export const DEFAULT_HERO_FALLBACK =
   'https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=1600&q=80';
 
 export function buildHeroSlides(store: any) {
-  const storeImage = getStoreImageUrl(store);
+  const settings = getStorefrontSettings(store);
+  const custom = Array.isArray(settings.hero_images)
+    ? settings.hero_images.filter((src: unknown) => typeof src === 'string' && (src as string).trim())
+    : [];
+
+  if (custom.length > 0) {
+    return custom as string[];
+  }
+
+  const banner = getStoreBannerUrl(store);
+  const card = getStoreImageUrl(store);
+  const storeImage = banner ?? card;
   const local = [...HERO_IMAGES];
 
   if (storeImage) {

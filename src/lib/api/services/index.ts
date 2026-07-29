@@ -6,6 +6,7 @@ export { AdminService } from './admin';
 export { OwnerService } from './owner';
 export { CustomerService } from './customer';
 export { StorefrontService } from './storefront';
+export { RolesService, RolesService as rolesApi } from './roles';
 
 // Legacy lowercase aliases, kept so call sites only needed an import-path
 // update rather than a call-site rewrite (same method shapes).

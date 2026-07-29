@@ -1,11 +1,17 @@
 import { storefrontApi } from '@/lib/api/services';
 import { getActiveStores } from '@/lib/normalizeApi';
 
+export function marketplaceHomePath() {
+  return '/';
+}
+
 /**
- * Resolves which store slug to load.
- * Priority: URL param → VITE_DEFAULT_STORE_SLUG → first active store from GET /stores.
+ * Resolves which store slug to load when a URL param is present.
+ * Priority: URL param → VITE_DEFAULT_STORE_SLUG → first active store.
+ * Prefer requiring an explicit slug on store routes; this remains for
+ * featured-store helpers and legacy callers that still pass a param.
  */
-export async function resolveStoreSlug(slugParam) {
+export async function resolveStoreSlug(slugParam?: string | null) {
   if (slugParam) return slugParam;
 
   const stores = await storefrontApi.listStores();
@@ -24,14 +30,18 @@ export async function resolveStoreSlug(slugParam) {
   return first.slug;
 }
 
-export function storeHomePath(slugParam) {
-  return slugParam ? `/store/${slugParam}` : '/';
+/** Merchant storefront home — always under `/store/:slug`. */
+export function storeHomePath(slug?: string | null) {
+  if (!slug) return marketplaceHomePath();
+  return `/store/${slug}`;
 }
 
-export function storeCheckoutPath(slugParam) {
-  return slugParam ? `/store/${slugParam}/checkout` : '/checkout';
+export function storeCheckoutPath(slug?: string | null) {
+  if (!slug) return marketplaceHomePath();
+  return `/store/${slug}/checkout`;
 }
 
-export function storeOrderTrackingPath(slugParam, orderId) {
-  return slugParam ? `/store/${slugParam}/orders/${orderId}` : `/orders/${orderId}`;
+export function storeOrderTrackingPath(slug: string | null | undefined, orderId: string) {
+  if (!slug) return marketplaceHomePath();
+  return `/store/${slug}/orders/${orderId}`;
 }

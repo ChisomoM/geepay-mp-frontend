@@ -5,6 +5,13 @@ export const AuthService = {
   login: (email: string, password: string) =>
     secureApi.post(getRoute('LOGIN'), { email, password }, { auth: false }),
 
+  employeeLogin: (payload: {
+    merchant_id?: string;
+    store_id?: string;
+    employee_number: string;
+    pin: string;
+  }) => secureApi.post(getRoute('EMPLOYEE_LOGIN'), payload, { auth: false }),
+
   register: (payload: unknown) => secureApi.post(getRoute('REGISTER'), payload, { auth: false }),
 
   registerCustomer: (formData: FormData) =>

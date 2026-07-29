@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import {
   inferAttributeSchema,
   findMatchingVariant,
@@ -10,6 +10,8 @@ import { DEFAULT_CURRENCY } from '@/lib/locale';
 
 /**
  * Customer-facing variant selector — renders dynamic controls from product schema.
+ * Emits the matched selection on mount so Add to cart is not stuck disabled
+ * for simple products that only have a default variant.
  */
 export function ProductVariantSelector({ product, onChange, className = '' }) {
   const schema = useMemo(() => inferAttributeSchema(product), [product]);
@@ -33,24 +35,22 @@ export function ProductVariantSelector({ product, onChange, className = '' }) {
     [product?.price, matchedVariant],
   );
 
-  const handleChange = useCallback(
-    (key, value) => {
-      setAttributes((prev) => {
-        const next = { ...prev, [key]: value };
-        const variant = findMatchingVariant(variants, next);
-        onChange?.({
-          attributes: next,
-          variant,
-          variantId: variant?.id ?? null,
-          unitPrice: computeVariantPrice(product?.price, variant),
-        });
-        return next;
-      });
-    },
-    [variants, product?.price, onChange],
-  );
+  // Keep parent selection in sync (including initial default match).
+  useEffect(() => {
+    onChange?.({
+      attributes,
+      variant: matchedVariant,
+      variantId: matchedVariant?.id ?? null,
+      unitPrice,
+    });
+  }, [attributes, matchedVariant, unitPrice, onChange]);
 
-  if (!schema.length && !variants.length) return null;
+  const handleChange = useCallback((key, value) => {
+    setAttributes((prev) => ({ ...prev, [key]: value }));
+  }, []);
+
+  // Nothing choosable — parent still receives the default variant via the effect above.
+  if (!schema.length) return null;
 
   return (
     <div className={`space-y-3 ${className}`}>

@@ -7,13 +7,18 @@ export const AdminService = {
   listStores: () => secureApi.get(getRoute('ADMIN_LIST_STORES')),
   registerMerchant: (formData: FormData) => secureApi.upload(getRoute('ADMIN_REGISTER_MERCHANT'), formData),
   listMerchants: () => secureApi.get(getRoute('LIST_MERCHANTS')),
-  getMerchantKyc: (merchantId: string) => secureApi.get(getRoute('GET_MERCHANT_KYC', { merchantId })),
-  approveKyc: (merchantId: string, payload: unknown) =>
-    secureApi.patch(getRoute('APPROVE_KYC', { merchantId }), payload),
-  rejectKyc: (merchantId: string, payload: unknown) =>
-    secureApi.patch(getRoute('REJECT_KYC', { merchantId }), payload),
+  listKyc: (params: Record<string, string> = {}) =>
+    secureApi.get(withQuery(getRoute('LIST_KYC'), params)),
+  getKyc: (verificationId: string) => secureApi.get(getRoute('GET_KYC', { verificationId })),
+  approveKyc: (verificationId: string, payload: unknown) =>
+    secureApi.post(getRoute('APPROVE_KYC', { verificationId }), payload),
+  rejectKyc: (verificationId: string, payload: unknown) =>
+    secureApi.post(getRoute('REJECT_KYC', { verificationId }), payload),
   listAuditLogs: (params: Record<string, string> = {}) =>
     secureApi.get(withQuery(getRoute('LIST_AUDIT_LOGS'), params)),
+  listOrders: (params: Record<string, string> = {}) =>
+    secureApi.get(withQuery(getRoute('ADMIN_LIST_ORDERS'), params)),
+  getOrder: (orderId: string) => secureApi.get(getRoute('ADMIN_GET_ORDER', { orderId })),
 
   /** @deprecated legacy store-owner endpoints */
   onboardOwner: (payload: unknown) => secureApi.post(getRoute('ONBOARD_OWNER'), payload),

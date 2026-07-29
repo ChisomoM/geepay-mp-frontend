@@ -1,13 +1,22 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ATTRIBUTE_TYPES } from '@/lib/validations/variantSchema';
+import { ErrorState } from '@/components/common/ErrorState';
 
 const DEFAULT_ATTR = { key: '', label: '', type: ATTRIBUTE_TYPES.SELECT, options: [''] };
 
 /**
  * Merchant product creation — dynamic variant / attribute builder.
+ * SKU is optional (empty is stored as null on the backend).
  */
-export function ProductVariantForm({ onSubmit, submitting, category }) {
+export function ProductVariantForm({
+  onSubmit,
+  submitting,
+  category,
+  embedded = false,
+  error = null,
+  initial = null,
+}) {
   const [name, setName] = useState('');
   const [sku, setSku] = useState('');
   const [price, setPrice] = useState('');
@@ -16,6 +25,15 @@ export function ProductVariantForm({ onSubmit, submitting, category }) {
   const [variants, setVariants] = useState([{ sku: '', price: '', stock_quantity: '', attributes: {} }]);
 
   const isService = category === 'ON_PREMISE_SERVICE' || category === 'ON_SITE_SERVICE';
+  const isEdit = Boolean(initial?.id);
+
+  useEffect(() => {
+    if (!initial) return;
+    setName(initial.name ?? '');
+    setSku(initial.sku ?? '');
+    setPrice(initial.price != null ? String(initial.price) : '');
+    setVariantMode(initial.variant_mode === 'custom' ? 'matrix' : 'simple');
+  }, [initial]);
 
   const addAttribute = () => setAttributes((a) => [...a, { ...DEFAULT_ATTR, key: `attr_${a.length + 1}` }]);
 
@@ -24,12 +42,21 @@ export function ProductVariantForm({ onSubmit, submitting, category }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (isEdit) {
+      onSubmit?.({
+        name,
+        sku: sku.trim(),
+        price,
+      });
+      return;
+    }
+
     const payload = {
       name,
-      sku,
+      sku: sku.trim(),
       variant_mode: variantMode,
       variants: variants.map((v) => ({
-        sku: v.sku || sku,
+        sku: v.sku || sku.trim() || 'default',
         price: v.price || price,
         stock_quantity: isService ? 100 : parseInt(v.stock_quantity, 10) || 0,
         attributes: v.attributes,
@@ -42,14 +69,23 @@ export function ProductVariantForm({ onSubmit, submitting, category }) {
       })),
     };
     if (variantMode === 'simple' && !variants.length) {
-      payload.variants = [{ sku, price, stock_quantity: isService ? 100 : 0, attributes: {} }];
+      payload.variants = [
+        {
+          sku: sku.trim() || 'default',
+          price,
+          stock_quantity: isService ? 100 : 0,
+          attributes: {},
+        },
+      ];
     }
     onSubmit?.(payload);
   };
 
   return (
-    <form onSubmit={handleSubmit} className="dashboard-card space-y-4">
-      <h3 className="font-semibold text-charcoal">Create Product {isService ? '(Service)' : ''}</h3>
+    <form onSubmit={handleSubmit} className={embedded ? 'space-y-4' : 'dashboard-card space-y-4'}>
+      {!embedded && (
+        <h3 className="font-semibold text-charcoal">{isEdit ? 'Edit' : 'Create'} Product {isService ? '(Service)' : ''}</h3>
+      )}
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
@@ -57,23 +93,25 @@ export function ProductVariantForm({ onSubmit, submitting, category }) {
           <input required value={name} onChange={(e) => setName(e.target.value)} className="field-input" />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-forest-muted">SKU</label>
-          <input required value={sku} onChange={(e) => setSku(e.target.value)} className="field-input" />
+          <label className="mb-1 block text-xs font-medium text-forest-muted">SKU (optional)</label>
+          <input value={sku} onChange={(e) => setSku(e.target.value)} className="field-input" placeholder="Optional" />
         </div>
         <div>
           <label className="mb-1 block text-xs font-medium text-forest-muted">Base Price</label>
           <input required type="number" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} className="field-input" />
         </div>
-        <div>
-          <label className="mb-1 block text-xs font-medium text-forest-muted">Variant Mode</label>
-          <select value={variantMode} onChange={(e) => setVariantMode(e.target.value)} className="field-input">
-            <option value="simple">Simple</option>
-            <option value="matrix">Attribute Matrix</option>
-          </select>
-        </div>
+        {!isEdit && (
+          <div>
+            <label className="mb-1 block text-xs font-medium text-forest-muted">Variant Mode</label>
+            <select value={variantMode} onChange={(e) => setVariantMode(e.target.value)} className="field-input">
+              <option value="simple">Simple</option>
+              <option value="matrix">Attribute Matrix</option>
+            </select>
+          </div>
+        )}
       </div>
 
-      {variantMode === 'matrix' && (
+      {!isEdit && variantMode === 'matrix' && (
         <div className="space-y-3 rounded-xl border border-cream-dark bg-cream/30 p-4">
           <div className="flex items-center justify-between">
             <p className="text-sm font-medium text-charcoal">Attribute Dimensions</p>
@@ -118,7 +156,7 @@ export function ProductVariantForm({ onSubmit, submitting, category }) {
         </div>
       )}
 
-      {variantMode === 'matrix' && (
+      {!isEdit && variantMode === 'matrix' && (
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <p className="text-sm font-medium text-charcoal">Variant Rows</p>
@@ -149,8 +187,10 @@ export function ProductVariantForm({ onSubmit, submitting, category }) {
         </div>
       )}
 
+      {error && <ErrorState error={error} />}
+
       <Button type="submit" disabled={submitting} className="w-full">
-        {submitting ? 'Saving…' : 'Save Product'}
+        {submitting ? 'Saving…' : isEdit ? 'Save changes' : 'Save'}
       </Button>
     </form>
   );

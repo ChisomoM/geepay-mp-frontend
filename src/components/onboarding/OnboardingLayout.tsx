@@ -7,9 +7,9 @@ function GeepayLogo({ className = 'h-10 w-10' }) {
       aria-hidden="true"
     >
       <svg viewBox="0 0 40 40" className="h-6 w-6" fill="none">
-        <circle cx="20" cy="20" r="14" stroke="#e4ebe0" strokeWidth="2" />
-        <path d="M20 8a12 12 0 0 1 0 24" fill="#3d5c50" stroke="#e4ebe0" strokeWidth="1.5" />
-        <circle cx="20" cy="20" r="4" fill="#f7f4ef" />
+        <circle cx="20" cy="20" r="14" stroke="#D1D2EF" strokeWidth="2" />
+        <path d="M20 8a12 12 0 0 1 0 24" fill="#00afeb" stroke="#D1D2EF" strokeWidth="1.5" />
+        <circle cx="20" cy="20" r="4" fill="#ECECF8" />
       </svg>
     </div>
   );

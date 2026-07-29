@@ -23,7 +23,6 @@ export interface CartContextValue {
   closeCart: () => void;
   checkoutPayload: (customerPhone: string, notes?: string, extras?: Record<string, any>) => any;
   taxRate: number;
-  deliveryFee: number;
 }
 
 export const CartContext = createContext<CartContextValue | null>(null);

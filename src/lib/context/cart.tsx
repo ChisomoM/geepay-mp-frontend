@@ -3,9 +3,14 @@ import { loadCartFromStorage, saveCartToStorage, clearCartStorage } from '@/lib/
 import { cartLineKey, computeVariantPrice } from '@/lib/validations/variantSchema';
 import { computeModifiersPrice, modifierSelectionKey } from '@/lib/validations/modifierSchema';
 import { CartContext, type CartContextValue, type CartTotals } from './CartContext';
+import { computeInclusiveTaxTotals } from '@/lib/tax';
 
-const TAX_RATE = 0.16;
-const DELIVERY_FEE = 150;
+/** Convert store tax_rate_bps (0–10000) to a decimal rate; default 0 when unknown. */
+export function taxRateFromStore(store: any): number {
+  const bps = Number(store?.tax_rate_bps);
+  if (!Number.isFinite(bps) || bps < 0) return 0;
+  return bps / 10000;
+}
 
 interface CartState {
   storeId: string | null;
@@ -28,13 +33,10 @@ function computeLineTotal(item: any) {
   return (price + modifiersPrice) * qty;
 }
 
-function cartTotals(items: any[]): CartTotals {
-  const subtotal = items.reduce((sum, item) => sum + computeLineTotal(item), 0);
-  const tax = Math.round(subtotal * TAX_RATE * 100) / 100;
-  const delivery = items.length > 0 ? DELIVERY_FEE : 0;
-  const total = Math.round((subtotal + tax + delivery) * 100) / 100;
+function cartTotals(items: any[], taxRate: number): CartTotals {
+  const grossTotal = items.reduce((sum, item) => sum + computeLineTotal(item), 0);
   const itemCount = items.reduce((sum, item) => sum + (item.quantity ?? 1), 0);
-  return { subtotal, tax, delivery, total, itemCount };
+  return computeInclusiveTaxTotals(grossTotal, taxRate, 0, itemCount);
 }
 
 type CartAction =
@@ -152,7 +154,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'CLOSE_CART' });
   }, []);
 
-  const totals = useMemo(() => cartTotals(state.items), [state.items]);
+  const taxRate = useMemo(() => taxRateFromStore(state.store), [state.store]);
+  const totals = useMemo(() => cartTotals(state.items, taxRate), [state.items, taxRate]);
 
   const checkoutPayload = useCallback(
     (customerPhone: string, notes = '', extras: Record<string, any> = {}) => ({
@@ -165,12 +168,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
       delivery_longitude: extras.delivery_longitude,
       scheduled_date: extras.scheduled_date,
       scheduled_time: extras.scheduled_time,
+      table_id: extras.table_id,
+      qr_code_id: extras.qr_code_id,
+      guest_session_id: extras.guest_session_id,
+      order_source: extras.order_source,
       items: state.items.map((i) => ({
         product_id: i.product_id,
         variant_id: i.variant_id ?? undefined,
         quantity: i.quantity,
-        modifiers: i.modifiers?.map((m: any) => ({ modifier_id: m.modifier_id, group_id: m.group_id })),
-        notes: i.item_notes || undefined,
+        item_notes: i.item_notes || undefined,
+        modifiers: (i.modifiers ?? []).map((m) => ({
+          modifier_id: m.modifier_id,
+        })),
       })),
     }),
     [state.items],
@@ -191,10 +200,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
       toggleCart,
       closeCart,
       checkoutPayload,
-      taxRate: TAX_RATE,
-      deliveryFee: DELIVERY_FEE,
+      taxRate,
     }),
-    [state, totals, initStore, addItem, updateQuantity, removeItem, clearCart, toggleCart, closeCart, checkoutPayload],
+    [state, totals, taxRate, initStore, addItem, updateQuantity, removeItem, clearCart, toggleCart, closeCart, checkoutPayload],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

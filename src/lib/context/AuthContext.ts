@@ -15,6 +15,12 @@ export interface AuthContextValue {
   adminProfile: unknown;
   documents: unknown[];
   login: (email: string, password: string) => Promise<AuthUser>;
+  employeeLogin: (payload: {
+    merchant_id?: string;
+    store_id?: string;
+    employee_number: string;
+    pin: string;
+  }) => Promise<AuthUser>;
   loginFromResponse: (data: any) => Promise<AuthUser>;
   logout: () => void;
   hasRole: (role: string) => boolean;

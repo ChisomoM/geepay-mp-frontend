@@ -6,12 +6,14 @@ import { Button } from '@/components/ui/button';
 import { formatCurrency } from '@/lib/utils';
 import { TableSkeleton } from '@/components/common/Skeleton';
 import { ErrorState } from '@/components/common/ErrorState';
+import { useConfirm } from '@/hooks/useConfirm';
 import type { ModifierGroup } from '@/types/modifier';
 
 function GroupEditor({ storeId, productId, group, onChanged }: { storeId: string; productId: string; group: ModifierGroup; onChanged: () => void }) {
   const [modifierName, setModifierName] = useState('');
   const [modifierPrice, setModifierPrice] = useState('');
   const [saving, setSaving] = useState(false);
+  const { confirm, dialog } = useConfirm();
 
   const handleAddModifier = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -20,7 +22,7 @@ function GroupEditor({ storeId, productId, group, onChanged }: { storeId: string
     try {
       await ownerApi.updateModifierGroup(storeId, group.id, {
         modifiers: [
-          ...group.modifiers,
+          ...(group.modifiers ?? []),
           { id: `${productId}-${modifierName.toLowerCase().replace(/\s+/g, '-')}-${Date.now()}`, name: modifierName.trim(), price_delta: parseFloat(modifierPrice) || 0 },
         ],
       });
@@ -34,19 +36,26 @@ function GroupEditor({ storeId, productId, group, onChanged }: { storeId: string
 
   const handleRemoveModifier = async (modifierId: string) => {
     await ownerApi.updateModifierGroup(storeId, group.id, {
-      modifiers: group.modifiers.filter((m) => m.id !== modifierId),
+      modifiers: (group.modifiers ?? []).filter((m) => m.id !== modifierId),
     });
     onChanged();
   };
 
   const handleDeleteGroup = async () => {
-    if (!window.confirm(`Delete "${group.name}" group?`)) return;
+    const ok = await confirm({
+      title: 'Delete add-on group?',
+      description: `"${group.name}" and its options will be removed from this item.`,
+      confirmLabel: 'Delete group',
+      tone: 'danger',
+    });
+    if (!ok) return;
     await ownerApi.deleteModifierGroup(storeId, group.id);
     onChanged();
   };
 
   return (
     <div className="rounded-xl border border-cream-dark p-3">
+      {dialog}
       <div className="mb-2 flex items-center justify-between">
         <div>
           <p className="font-medium text-charcoal">{group.name}</p>
@@ -61,7 +70,7 @@ function GroupEditor({ storeId, productId, group, onChanged }: { storeId: string
       </div>
 
       <ul className="mb-2 space-y-1">
-        {group.modifiers.map((m) => (
+        {(group.modifiers ?? []).map((m) => (
           <li key={m.id} className="flex items-center justify-between text-sm">
             <span>
               {m.name} {parseFloat(String(m.price_delta ?? 0)) > 0 && `(+${formatCurrency(m.price_delta)})`}
@@ -96,7 +105,7 @@ function GroupEditor({ storeId, productId, group, onChanged }: { storeId: string
 
 function ProductModifiersModal({ storeId, product, open, onClose }) {
   const { data, loading, error, retry } = useAsync(
-    () => (open ? ownerApi.listModifierGroups(storeId, product.id, product.name) : Promise.resolve([])),
+    () => (open ? ownerApi.listModifierGroups(storeId, product.id) : Promise.resolve([])),
     [open, storeId, product.id],
   );
   const [newGroupName, setNewGroupName] = useState('');
@@ -132,7 +141,7 @@ function ProductModifiersModal({ storeId, product, open, onClose }) {
         ) : error ? (
           <ErrorState error={error} onRetry={retry} />
         ) : groups.length === 0 ? (
-          <p className="text-sm text-forest-muted">No add-on groups yet.</p>
+          <p className="text-sm text-forest-muted">No add-on groups yet. Add toppings, sides, or extras guests can choose.</p>
         ) : (
           groups.map((g) => <GroupEditor key={g.id} storeId={storeId} productId={product.id} group={g} onChanged={retry} />)
         )}
@@ -154,6 +163,12 @@ function ProductModifiersModal({ storeId, product, open, onClose }) {
       </div>
     </Modal>
   );
+}
+
+/** Direct editor modal for a single product (used from Items page). */
+export function ProductModifiersEditor({ storeId, product, open, onClose }) {
+  if (!product) return null;
+  return <ProductModifiersModal storeId={storeId} product={product} open={open} onClose={onClose} />;
 }
 
 export function ProductModifiersPanel({ storeId, products }) {

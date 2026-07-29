@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { DUMMY_PLATFORM, formatGmv } from './adminDashboardData';
-import { CURRENCY_OPTIONS, DEFAULT_CURRENCY } from '@/lib/locale';
+import { adminApi } from '@/lib/api/services';
+import { useAsync } from '@/hooks/useAsync';
+import { ErrorState } from '@/components/common/ErrorState';
+import { TableSkeleton } from '@/components/common/Skeleton';
+import { formatGmv, mapOrderActivity, mapStoreCard } from './adminDashboardData';
+import { DEFAULT_CURRENCY } from '@/lib/locale';
 
 function getGreeting() {
   const hour = new Date().getHours();
@@ -16,6 +20,9 @@ const STATUS_STYLES = {
   pending: 'bg-red-50 text-red-600',
   'in progress': 'bg-amber-50 text-amber-700',
   inactive: 'bg-cream-dark text-forest-muted',
+  paid: 'bg-sage text-forest',
+  confirmed: 'bg-sage text-forest',
+  cancelled: 'bg-red-50 text-red-600',
 };
 
 function StatusBadge({ status }) {
@@ -23,23 +30,6 @@ function StatusBadge({ status }) {
   return (
     <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_STYLES[key] ?? STATUS_STYLES.pending}`}>
       {status}
-    </span>
-  );
-}
-
-function TrendBadge({ value, up, light }) {
-  return (
-    <span className={`inline-flex items-center gap-0.5 text-xs font-medium ${
-      light ? 'text-sage' : up ? 'text-forest' : 'text-red-500'
-    }`}>
-      <svg className="h-3 w-3" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-        {up ? (
-          <path d="M6 2.5L9.5 7H2.5L6 2.5Z" fill="currentColor" />
-        ) : (
-          <path d="M6 9.5L2.5 5H9.5L6 9.5Z" fill="currentColor" />
-        )}
-      </svg>
-      {value}
     </span>
   );
 }
@@ -59,6 +49,11 @@ function StatIcon({ type }) {
     tickets: (
       <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" />
+      </svg>
+    ),
+    stores: (
+      <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
       </svg>
     ),
   };
@@ -96,38 +91,20 @@ export function AdminDashboardHeader({ userName }) {
   );
 }
 
-function PlatformRevenueCard({ data }) {
-  const [currency, setCurrency] = useState(data.currency ?? DEFAULT_CURRENCY);
-
+function PlatformSummaryCard({ overview }) {
   return (
     <div className="dashboard-card lg:col-span-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-sm text-forest-muted">Total Platform GMV</p>
+          <p className="text-sm text-forest-muted">Platform snapshot</p>
           <p className="mt-1 text-[1.65rem] font-bold leading-tight text-charcoal md:text-3xl">
-            {formatGmv(data.totalGmv, currency)}
+            {overview.orderTotalLabel}
+          </p>
+          <p className="mt-1 text-xs text-forest-muted">
+            Sum of the latest {overview.recentOrderCount} orders (analytics API not yet available)
           </p>
         </div>
-        <select
-          value={currency}
-          onChange={(e) => setCurrency(e.target.value)}
-          className="rounded-lg border border-cream-dark bg-cream px-2.5 py-1.5 text-xs font-medium text-forest-muted focus:border-forest focus:outline-none"
-          aria-label="Currency"
-        >
-          {CURRENCY_OPTIONS.map((c) => (
-            <option key={c.value} value={c.value}>{c.value}</option>
-          ))}
-        </select>
       </div>
-
-      <p className="mt-2">
-        <span className="inline-flex items-center gap-1 rounded-full bg-sage px-2 py-0.5 text-xs font-semibold text-forest">
-          <svg className="h-3 w-3" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
-            <path d="M6 2.5L9.5 7H2.5L6 2.5Z" />
-          </svg>
-          +{data.growthPct}% than last month
-        </span>
-      </p>
 
       <div className="mt-5 flex gap-3">
         <Link
@@ -140,28 +117,27 @@ function PlatformRevenueCard({ data }) {
           to="/portal/admin/stores"
           className="flex-1 rounded-xl border border-cream-dark bg-white py-2.5 text-center text-sm font-semibold text-charcoal transition hover:bg-cream"
         >
-          Create Store
+          Manage Stores
         </Link>
       </div>
 
-      <div className="mt-6 border-t border-cream-dark pt-5">
-        <p className="mb-3 text-sm font-semibold text-charcoal">Vendor Payouts</p>
-        <div className="grid gap-2.5 sm:grid-cols-3">
-          {data.wallets.map((wallet) => (
-            <div
-              key={wallet.currency}
-              className="rounded-xl border border-cream-dark bg-cream/60 px-3 py-3"
-            >
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-medium text-forest-muted">{wallet.currency}</p>
-                <StatusBadge status={wallet.active ? 'Active' : 'Inactive'} />
-              </div>
-              <p className="mt-1.5 text-base font-bold text-charcoal">
-                {wallet.currency} {wallet.balance.toLocaleString()}
-              </p>
-              <p className="mt-0.5 text-[10px] text-forest-muted">{wallet.label}</p>
-            </div>
-          ))}
+      <div className="mt-6 grid gap-2.5 border-t border-cream-dark pt-5 sm:grid-cols-3">
+        <div className="rounded-xl border border-cream-dark bg-cream/60 px-3 py-3">
+          <p className="text-xs font-medium text-forest-muted">Merchants</p>
+          <p className="mt-1.5 text-base font-bold text-charcoal">{overview.merchantTotal}</p>
+          <p className="mt-0.5 text-[10px] text-forest-muted">{overview.verifiedMerchants} verified</p>
+        </div>
+        <div className="rounded-xl border border-cream-dark bg-cream/60 px-3 py-3">
+          <p className="text-xs font-medium text-forest-muted">Stores</p>
+          <p className="mt-1.5 text-base font-bold text-charcoal">{overview.storeTotal}</p>
+          <p className="mt-0.5 text-[10px] text-forest-muted">{overview.activeStores} active</p>
+        </div>
+        <div className="rounded-xl border border-cream-dark bg-cream/60 px-3 py-3">
+          <p className="text-xs font-medium text-forest-muted">Pending KYC</p>
+          <p className="mt-1.5 text-base font-bold text-charcoal">{overview.pendingKyc}</p>
+          <Link to="/portal/admin/kyc" className="mt-0.5 text-[10px] font-medium text-forest hover:underline">
+            Review queue
+          </Link>
         </div>
       </div>
     </div>
@@ -170,14 +146,12 @@ function PlatformRevenueCard({ data }) {
 
 function SummaryStatCards({ stats }) {
   return (
-    <div className="grid grid-cols-2 gap-3 lg:col-span-3">
+    <div className="grid grid-cols-2 gap-3 lg:col-span-7">
       {stats.map((card) => (
         <div
           key={card.label}
           className={`dashboard-card relative flex flex-col justify-between p-4 ${
-            card.highlight
-              ? 'bg-forest text-cream shadow-md'
-              : 'bg-white'
+            card.highlight ? 'bg-forest text-cream shadow-md' : 'bg-white'
           }`}
         >
           {!card.highlight && card.icon && (
@@ -191,84 +165,13 @@ function SummaryStatCards({ stats }) {
           <p className={`mt-3 text-xl font-bold leading-none md:text-2xl ${card.highlight ? 'text-cream' : 'text-charcoal'}`}>
             {card.value}
           </p>
-          <div className="mt-2">
-            <TrendBadge value={card.trend} up={card.trendUp} light={card.highlight} />
-          </div>
+          {card.hint && (
+            <p className={`mt-2 text-xs ${card.highlight ? 'text-cream/70' : 'text-forest-muted'}`}>
+              {card.hint}
+            </p>
+          )}
         </div>
       ))}
-    </div>
-  );
-}
-
-function SalesVolumeChart({ chart }) {
-  const maxBar = Math.max(...chart.months.map((m) => m.gmv + m.commission));
-
-  return (
-    <div className="dashboard-card lg:col-span-4">
-      <div className="mb-5 flex items-start justify-between">
-        <div>
-          <p className="text-sm text-forest-muted">{chart.title}</p>
-          <p className="text-base font-semibold text-charcoal">{chart.subtitle}</p>
-        </div>
-        <div className="flex flex-col gap-1.5 text-[10px] text-forest-muted">
-          <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-sm bg-forest" />
-            GMV
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="chart-bar-striped h-2 w-2 rounded-sm" />
-            Commission
-          </span>
-        </div>
-      </div>
-
-      <div className="flex h-40 items-end justify-between gap-1 sm:gap-1.5">
-        {chart.months.map((bar) => {
-          const total = bar.gmv + bar.commission;
-          const totalPct = (total / maxBar) * 100;
-          const gmvPct = (bar.gmv / total) * totalPct;
-          const commPct = (bar.commission / total) * totalPct;
-          return (
-            <div key={bar.month} className="flex flex-1 flex-col items-center gap-1.5">
-              <div className="flex h-32 w-full flex-col justify-end">
-                <div className="flex w-full flex-col justify-end overflow-hidden rounded-t-md">
-                  <div
-                    className="chart-bar-striped w-full"
-                    style={{ height: `${commPct}%`, minHeight: commPct > 0 ? '4px' : 0 }}
-                  />
-                  <div
-                    className="w-full bg-forest"
-                    style={{ height: `${gmvPct}%`, minHeight: gmvPct > 0 ? '4px' : 0 }}
-                  />
-                </div>
-              </div>
-              <span className="text-[10px] font-medium text-forest-muted">{bar.month}</span>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-function MarketingBudgetCard({ budget }) {
-  const pct = Math.round((budget.spent / budget.limit) * 100);
-
-  return (
-    <div className="dashboard-card">
-      <p className="text-sm font-semibold text-charcoal">{budget.label}</p>
-      <p className="mt-1 text-xs text-forest-muted">
-        <span className="font-semibold text-charcoal">{formatGmv(budget.spent)}</span>
-        {' '}spent out of{' '}
-        <span className="font-semibold text-charcoal">{formatGmv(budget.limit)}</span>
-      </p>
-      <div className="mt-4 h-2 overflow-hidden rounded-full bg-cream-dark">
-        <div
-          className="h-full rounded-full bg-forest transition-all"
-          style={{ width: `${pct}%` }}
-        />
-      </div>
-      <p className="mt-2 text-right text-[10px] text-forest-muted">{pct}% used</p>
     </div>
   );
 }
@@ -313,21 +216,24 @@ function FeaturedStoresSection({ stores }) {
       <div className="mb-4 flex items-center justify-between">
         <p className="text-sm font-semibold text-charcoal">Active Stores</p>
         <Link to="/portal/admin/stores" className="text-xs font-semibold text-forest hover:underline">
-          + Add new
+          View all
         </Link>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
-        {stores.map((store) => (
-          <StoreCardVisual key={store.id} store={store} />
-        ))}
-      </div>
+      {stores.length === 0 ? (
+        <p className="py-6 text-center text-sm text-forest-muted">No stores yet.</p>
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-2">
+          {stores.map((store) => (
+            <StoreCardVisual key={store.id} store={store} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
 
 function RecentActivitiesTable({ activities }) {
   const [search, setSearch] = useState('');
-  const [selected, setSelected] = useState(new Set());
 
   const filtered = activities.filter(
     (a) =>
@@ -337,52 +243,27 @@ function RecentActivitiesTable({ activities }) {
       a.orderId.toLowerCase().includes(search.toLowerCase()),
   );
 
-  const toggleAll = () => {
-    if (selected.size === filtered.length) {
-      setSelected(new Set());
-    } else {
-      setSelected(new Set(filtered.map((a) => a.id)));
-    }
-  };
-
-  const toggleRow = (id) => {
-    setSelected((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
-
   return (
     <div className="dashboard-card lg:col-span-7">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm font-semibold text-charcoal">Recent Activities</p>
-        <div className="flex gap-2">
-          <div className="relative">
-            <svg
-              className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-forest-muted"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M11 18a7 7 0 100-14 7 7 0 000 14z" />
-            </svg>
-            <input
-              type="search"
-              placeholder="Search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="rounded-lg border border-cream-dark bg-cream py-1.5 pl-8 pr-3 text-xs focus:border-forest focus:outline-none focus:ring-1 focus:ring-forest"
-            />
-          </div>
-          <button
-            type="button"
-            className="rounded-lg border border-cream-dark px-3 py-1.5 text-xs font-medium text-forest-muted transition hover:bg-cream"
+        <p className="text-sm font-semibold text-charcoal">Recent Orders</p>
+        <div className="relative">
+          <svg
+            className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-forest-muted"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
           >
-            Filter
-          </button>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M11 18a7 7 0 100-14 7 7 0 000 14z" />
+          </svg>
+          <input
+            type="search"
+            placeholder="Search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="rounded-lg border border-cream-dark bg-cream py-1.5 pl-8 pr-3 text-xs focus:border-forest focus:outline-none focus:ring-1 focus:ring-forest"
+          />
         </div>
       </div>
 
@@ -390,63 +271,41 @@ function RecentActivitiesTable({ activities }) {
         <table className="w-full min-w-[540px] text-left text-sm">
           <thead>
             <tr className="border-b border-cream-dark text-[11px] font-medium uppercase tracking-wide text-forest-muted">
-              <th className="pb-3 pr-2 w-8">
-                <input
-                  type="checkbox"
-                  checked={filtered.length > 0 && selected.size === filtered.length}
-                  onChange={toggleAll}
-                  className="rounded border-cream-dark text-forest focus:ring-forest"
-                  aria-label="Select all"
-                />
-              </th>
               <th className="pb-3 pr-3">Order ID</th>
               <th className="pb-3 pr-3">Activity</th>
               <th className="pb-3 pr-3">Price</th>
               <th className="pb-3 pr-3">Status</th>
               <th className="pb-3 pr-3">Date</th>
-              <th className="pb-3 w-8" />
             </tr>
           </thead>
           <tbody className="divide-y divide-cream-dark/80">
-            {filtered.map((row) => (
-              <tr key={row.id} className="group hover:bg-cream/40">
-                <td className="py-3 pr-2">
-                  <input
-                    type="checkbox"
-                    checked={selected.has(row.id)}
-                    onChange={() => toggleRow(row.id)}
-                    className="rounded border-cream-dark text-forest focus:ring-forest"
-                    aria-label={`Select ${row.orderId}`}
-                  />
-                </td>
-                <td className="py-3 pr-3 font-mono text-xs text-forest-muted">{row.orderId}</td>
-                <td className="py-3 pr-3">
-                  <div className="flex items-center gap-2.5">
-                    <ActivityIcon type={row.icon} />
-                    <div>
-                      <p className="font-medium text-charcoal">{row.activity}</p>
-                      <p className="text-xs text-forest-muted">{row.detail}</p>
-                    </div>
-                  </div>
-                </td>
-                <td className="py-3 pr-3 font-medium text-charcoal">{row.price}</td>
-                <td className="py-3 pr-3">
-                  <StatusBadge status={row.status} />
-                </td>
-                <td className="py-3 pr-3 text-xs text-forest-muted whitespace-nowrap">{row.date}</td>
-                <td className="py-3">
-                  <button
-                    type="button"
-                    className="rounded p-1 text-forest-muted opacity-0 transition group-hover:opacity-100 hover:bg-cream"
-                    aria-label="More actions"
-                  >
-                    <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
-                      <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
-                    </svg>
-                  </button>
+            {filtered.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="py-10 text-center text-forest-muted">
+                  No orders yet.
                 </td>
               </tr>
-            ))}
+            ) : (
+              filtered.map((row) => (
+                <tr key={row.id} className="group hover:bg-cream/40">
+                  <td className="py-3 pr-3 font-mono text-xs text-forest-muted">{row.orderId}</td>
+                  <td className="py-3 pr-3">
+                    <div className="flex items-center gap-2.5">
+                      <ActivityIcon type={row.icon} />
+                      <div>
+                        <p className="font-medium text-charcoal">{row.activity}</p>
+                        <p className="text-xs text-forest-muted">{row.detail}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="py-3 pr-3 font-medium text-charcoal">{row.price}</td>
+                  <td className="py-3 pr-3">
+                    <StatusBadge status={row.status} />
+                  </td>
+                  <td className="py-3 pr-3 text-xs text-forest-muted whitespace-nowrap">{row.date}</td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>
@@ -454,20 +313,84 @@ function RecentActivitiesTable({ activities }) {
   );
 }
 
+function buildOverview({ merchantsRes, storesRes, ordersRes, kycRes }) {
+  const merchants = merchantsRes?.merchants ?? [];
+  const stores = storesRes?.stores ?? storesRes?.items ?? [];
+  const orders = ordersRes?.orders ?? [];
+  const merchantTotal = merchantsRes?.total ?? merchants.length;
+  const storeTotal = storesRes?.total ?? stores.length;
+  const orderTotal = ordersRes?.total ?? orders.length;
+  const pendingKyc = kycRes?.total ?? (kycRes?.verifications ?? []).length;
+  const verifiedMerchants = merchants.filter((m) => m.is_verified).length;
+  const activeStores = stores.filter((s) => s.is_active !== false).length;
+
+  const currency = orders[0]?.currency || DEFAULT_CURRENCY;
+  const recentSum = orders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+
+  return {
+    merchantTotal,
+    verifiedMerchants,
+    storeTotal,
+    activeStores,
+    orderTotal,
+    pendingKyc,
+    recentOrderCount: orders.length,
+    orderTotalLabel: formatGmv(recentSum, currency),
+    stats: [
+      {
+        label: 'Total Orders',
+        value: String(orderTotal),
+        hint: 'Across all merchants',
+        highlight: true,
+      },
+      {
+        label: 'Merchants',
+        value: String(merchantTotal),
+        hint: `${verifiedMerchants} verified`,
+        icon: 'vendors',
+      },
+      {
+        label: 'Stores',
+        value: String(storeTotal),
+        hint: `${activeStores} active`,
+        icon: 'stores',
+      },
+      {
+        label: 'Pending KYC',
+        value: String(pendingKyc),
+        hint: pendingKyc ? 'Needs review' : 'Queue clear',
+        icon: 'tickets',
+      },
+    ],
+    featuredStores: stores.slice(0, 4).map(mapStoreCard),
+    activities: orders.slice(0, 10).map(mapOrderActivity),
+  };
+}
+
 export function AdminDashboardOverview() {
-  const data = DUMMY_PLATFORM;
+  const { data, loading, error, retry } = useAsync(async () => {
+    const [merchantsRes, storesRes, ordersRes, kycRes] = await Promise.all([
+      adminApi.listMerchants(),
+      adminApi.listStores(),
+      adminApi.listOrders({ limit: '20' }),
+      adminApi.listKyc({ status: 'pending', limit: '1' }),
+    ]);
+    return buildOverview({ merchantsRes, storesRes, ordersRes, kycRes });
+  }, []);
+
+  if (loading) return <TableSkeleton rows={6} cols={4} />;
+  if (error) return <ErrorState error={error} onRetry={retry} title="Could not load dashboard" />;
+  if (!data) return null;
 
   return (
     <div className="space-y-4">
       <div className="grid gap-4 lg:grid-cols-12">
-        <PlatformRevenueCard data={data} />
+        <PlatformSummaryCard overview={data} />
         <SummaryStatCards stats={data.stats} />
-        <SalesVolumeChart chart={data.chart} />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-5">
-          <MarketingBudgetCard budget={data.marketingBudget} />
           <FeaturedStoresSection stores={data.featuredStores} />
         </div>
         <RecentActivitiesTable activities={data.activities} />

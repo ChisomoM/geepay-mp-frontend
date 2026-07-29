@@ -1,16 +1,54 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { buildHeroSlides } from '@/lib/heroImages';
+import { getStorefrontSettings } from '@/lib/normalizeApi';
+import { resolveStoreCategory, STORE_CATEGORIES, CATEGORY_LABELS } from '@/lib/workflows';
 
 const AUTOPLAY_MS = 5500;
+
+function defaultTagline(store) {
+  const settings = getStorefrontSettings(store);
+  if (settings.hero_tagline?.trim()) return settings.hero_tagline.trim();
+  if (store?.description) return store.description;
+  const category = resolveStoreCategory(store);
+  switch (category) {
+    case STORE_CATEGORIES.FOOD_BEVERAGE:
+      return 'Order from the menu and pay with Mobile Money.';
+    case STORE_CATEGORIES.ON_PREMISE_SERVICE:
+      return 'Book a visit and pay securely with Mobile Money.';
+    case STORE_CATEGORIES.ON_SITE_SERVICE:
+      return 'Request service and settle with Mobile Money.';
+    default:
+      return 'Shop products and pay securely with Mobile Money.';
+  }
+}
+
+function ctaLabel(store) {
+  const settings = getStorefrontSettings(store);
+  if (settings.cta_label?.trim()) return settings.cta_label.trim();
+  const category = resolveStoreCategory(store);
+  if (category === STORE_CATEGORIES.FOOD_BEVERAGE) return 'Explore menu';
+  if (
+    category === STORE_CATEGORIES.ON_PREMISE_SERVICE ||
+    category === STORE_CATEGORIES.ON_SITE_SERVICE
+  ) {
+    return 'View services';
+  }
+  return 'Shop now';
+}
+
+function heroHeadline(store) {
+  const settings = getStorefrontSettings(store);
+  return settings.hero_headline?.trim() || store?.name || 'Store';
+}
 
 export function HeroSection({ store }) {
   const slides = useMemo(() => buildHeroSlides(store), [store]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const touchStartX = useRef(null);
-  const tagline =
-    store?.description ??
-    'Thoughtfully curated essentials for a greener, more sustainable lifestyle.';
+  const tagline = defaultTagline(store);
+  const category = resolveStoreCategory(store);
+  const categoryLabel = CATEGORY_LABELS[category] ?? category;
 
   const goTo = useCallback(
     (index) => {
@@ -63,14 +101,13 @@ export function HeroSection({ store }) {
       onTouchEnd={handleTouchEnd}
     >
       <div className="relative min-h-[420px] sm:min-h-[480px] lg:min-h-[520px]">
-        {/* Sliding backgrounds */}
         <div className="absolute inset-0 overflow-hidden">
           <div
             className="flex h-full transition-transform duration-700 ease-out motion-reduce:transition-none"
             style={{ transform: `translateX(-${activeIndex * 100}%)` }}
           >
             {slides.map((src, i) => (
-              <div key={src} className="relative h-full min-w-full shrink-0">
+              <div key={`${src}-${i}`} className="relative h-full min-w-full shrink-0">
                 <img
                   src={src}
                   alt=""
@@ -85,14 +122,13 @@ export function HeroSection({ store }) {
 
         <div className="absolute inset-0 bg-gradient-to-r from-forest-dark/80 via-forest-dark/50 to-transparent" />
 
-        {/* Fixed overlay content */}
         <div className="relative flex h-full min-h-[420px] flex-col justify-center px-6 py-12 sm:min-h-[480px] sm:px-10 lg:min-h-[520px] lg:px-14">
           <div className="max-w-xl">
-            <h1 className="text-3xl font-medium leading-tight text-white sm:text-4xl lg:text-5xl">
-              Eco-Friendly{' '}
-              <em className="font-serif not-italic">Essentials</em>
-              <br />
-              for a greener home
+            <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-sage">
+              {categoryLabel}
+            </p>
+            <h1 className="font-serif text-3xl font-medium leading-tight text-white sm:text-4xl lg:text-5xl">
+              {heroHeadline(store)}
             </h1>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-white/85 sm:text-base">
               {tagline}
@@ -101,7 +137,7 @@ export function HeroSection({ store }) {
               href="#shop"
               className="mt-8 inline-flex items-center gap-2 rounded-full bg-cream px-7 py-3.5 text-sm font-semibold text-forest transition hover:bg-white active:scale-[0.98]"
             >
-              Shop now
+              {ctaLabel(store)}
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 className="h-4 w-4"
@@ -118,16 +154,8 @@ export function HeroSection({ store }) {
               </svg>
             </a>
           </div>
-
-          <div className="glass-panel absolute bottom-8 right-6 hidden max-w-[200px] rounded-2xl p-5 sm:block lg:bottom-12 lg:right-12">
-            <p className="font-serif text-4xl font-semibold text-white">96%</p>
-            <p className="mt-1 text-xs leading-relaxed text-white/80">
-              Natural, sustainable &amp; eco-conscious materials in every product
-            </p>
-          </div>
         </div>
 
-        {/* Controls */}
         {slides.length > 1 && (
           <>
             <button
@@ -154,7 +182,7 @@ export function HeroSection({ store }) {
             >
               {slides.map((src, i) => (
                 <button
-                  key={src}
+                  key={`${src}-dot-${i}`}
                   type="button"
                   role="tab"
                   aria-selected={i === activeIndex}

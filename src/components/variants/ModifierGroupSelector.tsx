@@ -30,7 +30,8 @@ export function ModifierGroupSelector({
   const [selection, setSelection] = useState<Record<string, string[]>>(() => {
     const initial: Record<string, string[]> = {};
     groups.forEach((group) => {
-      const defaults = group.modifiers.filter((m) => m.is_default).map((m) => m.id);
+      const modifiers = group.modifiers ?? [];
+      const defaults = modifiers.filter((m) => m.is_default).map((m) => m.id);
       if (defaults.length) initial[group.id] = defaults;
     });
     return initial;
@@ -44,7 +45,7 @@ export function ModifierGroupSelector({
         const ids = next[group.id] ?? [];
         const result = validateModifierSelection(group, ids);
         if (!result.valid) valid = false;
-        group.modifiers
+        (group.modifiers ?? [])
           .filter((m) => ids.includes(m.id))
           .forEach((m) => {
             selectedModifiers.push({
@@ -73,7 +74,7 @@ export function ModifierGroupSelector({
   const totalDelta = useMemo(() => {
     const flatIds = Object.values(selection).flat();
     return groups.reduce((sum, group) => {
-      const groupSum = group.modifiers
+      const groupSum = (group.modifiers ?? [])
         .filter((m) => flatIds.includes(m.id))
         .reduce((s, m) => s + (parseFloat(String(m.price_delta ?? 0)) || 0), 0);
       return sum + groupSum;
@@ -113,7 +114,7 @@ export function ModifierGroupSelector({
               )}
             </div>
             <div className="flex flex-wrap gap-2">
-              {group.modifiers.map((modifier) => {
+              {(group.modifiers ?? []).map((modifier) => {
                 const active = selectedIds.includes(modifier.id);
                 const delta = parseFloat(String(modifier.price_delta ?? 0)) || 0;
                 return (

@@ -1,15 +1,15 @@
 import secureApi from '../crud';
-import { getRoute } from '../end_points';
+import { getRoute, withQuery } from '../end_points';
 import {
   isUuid,
   normalizeProductList,
   normalizeStore,
   normalizeStoreList,
+  normalizeMenuCategoryList,
+  normalizeModifierGroupList,
+  normalizeTableList,
   findStoreBySlug,
 } from '../../normalizeApi';
-import { menuCategoryCollection, getProductCategoryMap } from '@/lib/mockData/menuCategories.mock';
-import { listModifierGroupsForProduct } from '@/lib/mockData/modifierGroups.mock';
-import { tableCollection } from '@/lib/mockData/tables.mock';
 import type { MenuCategory } from '@/types/menuCategory';
 import type { ModifierGroup } from '@/types/modifier';
 import type { Table } from '@/types/table';
@@ -49,8 +49,11 @@ export const StorefrontService = {
   checkout: (storeId: string, payload: unknown, auth = false) =>
     secureApi.post(getRoute('CHECKOUT', { storeId }), payload, { auth }),
 
-  getPaymentQr: (storeId: string, orderId: string) =>
-    secureApi.get(getRoute('GET_PAYMENT_QR', { storeId, orderId }), { auth: false }),
+  getPaymentStatus: (storeId: string, orderId: string) =>
+    secureApi.get(getRoute('GET_PAYMENT_STATUS', { storeId, orderId }), { auth: false }),
+
+  collectPayment: (storeId: string, orderId: string, payload: { phone_number?: string; retry?: boolean }) =>
+    secureApi.post(getRoute('COLLECT_PAYMENT', { storeId, orderId }), payload, { auth: false }),
 
   getOrder: (storeId: string, orderId: string) =>
     secureApi.get(getRoute('GET_STORE_ORDER', { storeId, orderId }), { auth: false }),
@@ -58,16 +61,26 @@ export const StorefrontService = {
   updateOrderStatus: (storeId: string, orderId: string, payload: unknown) =>
     secureApi.patch(getRoute('UPDATE_STORE_ORDER_STATUS', { storeId, orderId }), payload),
 
-  // TODO(backend): swap for secureApi.get(getRoute('LIST_STORE_MENU_CATEGORIES', {storeId})) once geepay-nfs ships this.
-  listMenuCategories: (storeId: string): Promise<MenuCategory[]> => menuCategoryCollection.list(storeId),
-  getProductCategoryMap: (storeId: string) => getProductCategoryMap(storeId),
+  listMenuCategories: async (storeId: string): Promise<MenuCategory[]> => {
+    const data = await secureApi.get(getRoute('LIST_STORE_MENU_CATEGORIES', { storeId }), { auth: false });
+    return normalizeMenuCategoryList(data);
+  },
 
-  // TODO(backend): swap for secureApi.get(getRoute('LIST_STORE_MODIFIER_GROUPS', {storeId})) once geepay-nfs ships this.
-  listModifierGroups: (storeId: string, productId: string, productName = ''): Promise<ModifierGroup[]> =>
-    listModifierGroupsForProduct(storeId, productId, productName),
+  listModifierGroups: async (storeId: string, productId?: string): Promise<ModifierGroup[]> => {
+    const data = await secureApi.get(
+      withQuery(getRoute('LIST_STORE_MODIFIER_GROUPS', { storeId }), productId ? { product_id: productId } : {}),
+      { auth: false },
+    );
+    return normalizeModifierGroupList(data);
+  },
 
-  // TODO(backend): swap for secureApi.get(getRoute('LIST_STORE_TABLES', {storeId})) once geepay-nfs ships this.
-  listTables: (storeId: string): Promise<Table[]> => tableCollection.list(storeId),
+  listTables: async (storeId: string): Promise<Table[]> => {
+    const data = await secureApi.get(getRoute('LIST_STORE_TABLES', { storeId }), { auth: false });
+    return normalizeTableList(data);
+  },
+
+  /** GET /q/:token → { qr_code, store, table?, menu_category? }. */
+  resolveQR: (token: string) => secureApi.get(getRoute('RESOLVE_QR', { token }), { auth: false }),
 };
 
 export default StorefrontService;

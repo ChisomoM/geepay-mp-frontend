@@ -80,7 +80,7 @@ All endpoints mirror the Postman collection and are organized under `src/lib/api
 Implemented checkout flow:
 
 - `POST /stores/:storeId/checkout` → returns `ussd_payload`, `qr_data`, `order`
-- `GET /stores/:storeId/orders/:orderId/payment-qr` → poll payment status
+- `GET /stores/:storeId/orders/:orderId/payment-status` → poll payment status (legacy `payment-qr` still works)
 
 ## Security Notes
 

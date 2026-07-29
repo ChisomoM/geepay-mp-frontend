@@ -39,7 +39,9 @@ export function useMarketplaceCapabilities(store) {
         category === STORE_CATEGORIES.FOOD_BEVERAGE ||
         category === STORE_CATEGORIES.ON_SITE_SERVICE ||
         category === STORE_CATEGORIES.PHYSICAL_GOODS,
-      supportsDineIn: category === STORE_CATEGORIES.FOOD_BEVERAGE,
+      supportsDineIn: isFoodStore(store),
+      supportsModifiers: isFoodStore(store),
+      supportsTables: isFoodStore(store),
       supportsVariants: true,
       getNextStatus: (current, fulfillmentType?: string) =>
         getNextStatuses(category, current, fulfillmentType),

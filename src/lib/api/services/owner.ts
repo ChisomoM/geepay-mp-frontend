@@ -1,15 +1,17 @@
 import secureApi from '../crud';
 import { getRoute, withQuery } from '../end_points';
 import {
-  menuCategoryCollection,
-  assignProductCategory as assignMockProductCategory,
-  getProductCategoryMap as getMockProductCategoryMap,
-} from '@/lib/mockData/menuCategories.mock';
-import { modifierGroupCollection, listModifierGroupsForProduct } from '@/lib/mockData/modifierGroups.mock';
-import { tableCollection } from '@/lib/mockData/tables.mock';
+  normalizeMenuCategoryList,
+  normalizeModifierGroupList,
+  normalizeTableList,
+  normalizeQRCodeList,
+  normalizeProductCategoryMap,
+  normalizeProductList,
+} from '@/lib/normalizeApi';
 import type { MenuCategory } from '@/types/menuCategory';
 import type { ModifierGroup } from '@/types/modifier';
 import type { Table } from '@/types/table';
+import type { Product } from '@/types/product';
 
 export const OwnerService = {
   listStores: () => secureApi.get(getRoute('LIST_OWNER_STORES')),
@@ -17,55 +19,99 @@ export const OwnerService = {
   getStore: (storeId: string) => secureApi.get(getRoute('GET_OWNER_STORE', { storeId })),
   updateStore: (storeId: string, payload: unknown) =>
     secureApi.patch(getRoute('UPDATE_OWNER_STORE', { storeId }), payload),
-  uploadStoreImage: (storeId: string, file: File) => {
+  uploadStoreImage: (storeId: string, file: File, kind: 'logo' | 'banner' | 'hero' | 'card' = 'card') => {
     const fd = new FormData();
     fd.append('image', file);
+    fd.append('kind', kind);
     return secureApi.upload(getRoute('UPLOAD_OWNER_STORE_IMAGE', { storeId }), fd);
   },
-  listProducts: (storeId: string) => secureApi.get(getRoute('LIST_OWNER_PRODUCTS', { storeId })),
+  listProducts: async (storeId: string): Promise<Product[]> => {
+    const data = await secureApi.get(getRoute('LIST_OWNER_PRODUCTS', { storeId }));
+    return normalizeProductList(data);
+  },
   getProduct: (storeId: string, productId: string) =>
     secureApi.get(getRoute('GET_OWNER_PRODUCT', { storeId, productId })),
   createProduct: (storeId: string, payload: unknown) =>
     secureApi.post(getRoute('CREATE_OWNER_PRODUCT', { storeId }), payload),
   updateProduct: (storeId: string, productId: string, payload: unknown) =>
     secureApi.patch(getRoute('UPDATE_OWNER_PRODUCT', { storeId, productId }), payload),
+  uploadProductImage: (storeId: string, productId: string, file: File) => {
+    const fd = new FormData();
+    fd.append('image', file);
+    return secureApi.upload(getRoute('UPLOAD_OWNER_PRODUCT_IMAGE', { storeId, productId }), fd);
+  },
   deleteProduct: (storeId: string, productId: string) =>
     secureApi.delete(getRoute('DELETE_OWNER_PRODUCT', { storeId, productId })),
   listOrders: (storeId: string, status?: string) =>
-    secureApi.get(withQuery(getRoute('LIST_OWNER_ORDERS', { storeId }), { status })),
+    secureApi.get(
+      withQuery(getRoute('LIST_OWNER_ORDERS', { storeId }), status ? { status } : {}),
+    ),
+  createCounterOrder: (storeId: string, payload: unknown) =>
+    secureApi.post(getRoute('CREATE_OWNER_ORDER', { storeId }), payload),
   getOrder: (storeId: string, orderId: string) =>
     secureApi.get(getRoute('GET_OWNER_ORDER', { storeId, orderId })),
   updateOrderStatus: (storeId: string, orderId: string, payload: unknown) =>
     secureApi.patch(getRoute('UPDATE_OWNER_ORDER_STATUS', { storeId, orderId }), payload),
   listActivityLogs: (storeId: string, params: Record<string, string> = {}) =>
     secureApi.get(withQuery(getRoute('LIST_OWNER_ACTIVITY_LOGS', { storeId }), params)),
+  listTransactions: (storeId: string, params: Record<string, string | number> = {}) =>
+    secureApi.get(withQuery(getRoute('LIST_OWNER_TRANSACTIONS', { storeId }), params)),
+  getTransaction: (storeId: string, transactionId: string) =>
+    secureApi.get(getRoute('GET_OWNER_TRANSACTION', { storeId, transactionId })),
 
-  // TODO(backend): swap for secureApi.get(getRoute('LIST_OWNER_MENU_CATEGORIES', {storeId})) once geepay-nfs ships this.
-  listMenuCategories: (storeId: string): Promise<MenuCategory[]> => menuCategoryCollection.list(storeId),
+  listMenuCategories: async (storeId: string): Promise<MenuCategory[]> => {
+    const data = await secureApi.get(getRoute('LIST_OWNER_MENU_CATEGORIES', { storeId }));
+    return normalizeMenuCategoryList(data);
+  },
   createMenuCategory: (storeId: string, payload: Partial<MenuCategory>) =>
-    menuCategoryCollection.create(storeId, payload),
+    secureApi.post(getRoute('CREATE_OWNER_MENU_CATEGORY', { storeId }), payload),
   updateMenuCategory: (storeId: string, categoryId: string, payload: Partial<MenuCategory>) =>
-    menuCategoryCollection.update(storeId, categoryId, payload),
-  deleteMenuCategory: (storeId: string, categoryId: string) => menuCategoryCollection.remove(storeId, categoryId),
-  assignProductCategory: (storeId: string, productId: string, categoryId: string) =>
-    assignMockProductCategory(storeId, productId, categoryId),
-  getProductCategoryMap: (storeId: string) => getMockProductCategoryMap(storeId),
+    secureApi.patch(getRoute('UPDATE_OWNER_MENU_CATEGORY', { storeId, categoryId }), payload),
+  deleteMenuCategory: (storeId: string, categoryId: string) =>
+    secureApi.delete(getRoute('DELETE_OWNER_MENU_CATEGORY', { storeId, categoryId })),
+  assignProductCategory: (storeId: string, productId: string, categoryId: string | null) =>
+    secureApi.patch(getRoute('ASSIGN_OWNER_PRODUCT_CATEGORY', { storeId, productId }), {
+      menu_category_id: categoryId || null,
+    }),
+  getProductCategoryMap: async (storeId: string): Promise<Record<string, string>> => {
+    const data = await secureApi.get(getRoute('GET_OWNER_PRODUCT_CATEGORY_MAP', { storeId }));
+    return normalizeProductCategoryMap(data);
+  },
 
-  // TODO(backend): swap for secureApi.get(getRoute('LIST_OWNER_MODIFIER_GROUPS', {storeId})) once geepay-nfs ships this.
-  listModifierGroups: (storeId: string, productId: string, productName = ''): Promise<ModifierGroup[]> =>
-    listModifierGroupsForProduct(storeId, productId, productName),
+  listModifierGroups: async (storeId: string, productId?: string): Promise<ModifierGroup[]> => {
+    const data = await secureApi.get(
+      withQuery(getRoute('LIST_OWNER_MODIFIER_GROUPS', { storeId }), productId ? { product_id: productId } : {}),
+    );
+    return normalizeModifierGroupList(data);
+  },
   createModifierGroup: (storeId: string, payload: Partial<ModifierGroup>) =>
-    modifierGroupCollection.create(storeId, payload),
+    secureApi.post(getRoute('CREATE_OWNER_MODIFIER_GROUP', { storeId }), payload),
   updateModifierGroup: (storeId: string, groupId: string, payload: Partial<ModifierGroup>) =>
-    modifierGroupCollection.update(storeId, groupId, payload),
-  deleteModifierGroup: (storeId: string, groupId: string) => modifierGroupCollection.remove(storeId, groupId),
+    secureApi.patch(getRoute('UPDATE_OWNER_MODIFIER_GROUP', { storeId, groupId }), payload),
+  deleteModifierGroup: (storeId: string, groupId: string) =>
+    secureApi.delete(getRoute('DELETE_OWNER_MODIFIER_GROUP', { storeId, groupId })),
 
-  // TODO(backend): swap for secureApi.get(getRoute('LIST_OWNER_TABLES', {storeId})) once geepay-nfs ships this.
-  listTables: (storeId: string): Promise<Table[]> => tableCollection.list(storeId),
-  createTable: (storeId: string, payload: Partial<Table>) => tableCollection.create(storeId, payload),
+  listTables: async (storeId: string): Promise<Table[]> => {
+    const data = await secureApi.get(getRoute('LIST_OWNER_TABLES', { storeId }));
+    return normalizeTableList(data);
+  },
+  createTable: (storeId: string, payload: Partial<Table>) =>
+    secureApi.post(getRoute('CREATE_OWNER_TABLE', { storeId }), payload),
   updateTable: (storeId: string, tableId: string, payload: Partial<Table>) =>
-    tableCollection.update(storeId, tableId, payload),
-  deleteTable: (storeId: string, tableId: string) => tableCollection.remove(storeId, tableId),
+    secureApi.patch(getRoute('UPDATE_OWNER_TABLE', { storeId, tableId }), payload),
+  deleteTable: (storeId: string, tableId: string) =>
+    secureApi.delete(getRoute('DELETE_OWNER_TABLE', { storeId, tableId })),
+
+  listQRCodes: async (storeId: string) => {
+    const data = await secureApi.get(getRoute('LIST_OWNER_QR_CODES', { storeId }));
+    return normalizeQRCodeList(data);
+  },
+  createQRCode: (storeId: string, payload: { kind: 'table' | 'store' | 'menu'; table_id?: string; menu_category_id?: string }) =>
+    secureApi.post(getRoute('CREATE_OWNER_QR_CODE', { storeId }), payload),
+  regenerateQRCode: (storeId: string, qrId: string) =>
+    secureApi.post(getRoute('REGENERATE_OWNER_QR_CODE', { storeId, qrId })),
+  disableQRCode: (storeId: string, qrId: string) =>
+    secureApi.post(getRoute('DISABLE_OWNER_QR_CODE', { storeId, qrId })),
 };
 
 export default OwnerService;

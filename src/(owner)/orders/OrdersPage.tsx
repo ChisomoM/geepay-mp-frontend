@@ -1,6 +1,6 @@
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/lib/context/useAuth';
-import { BranchSelector, StoreCategoryBadge } from '../stores/BranchSelector';
+import { StoreCategoryBadge } from '../stores/BranchSelector';
 import { OrderWorkflowBoard } from './OrderWorkflowBoard';
 import { RealtimeOrderProvider } from '@/lib/context/realtime-order';
 import { useMarketplace } from '@/lib/context/useMarketplace';
@@ -24,14 +24,13 @@ export default function MerchantOrdersPage() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex items-center gap-3">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-charcoal">Order Operations</h1>
-            <p className="mt-1 text-sm text-forest-muted">
-              Track and advance orders through your workflow board.
+            <h1 className="text-2xl font-bold tracking-tight text-charcoal">Orders</h1>
+            <p className="mt-1 max-w-xl text-sm leading-relaxed text-forest-muted">
+              Track live orders, see item details at a glance, and advance each order through your workflow.
             </p>
           </div>
           <StoreCategoryBadge />
         </div>
-        <BranchSelector />
       </header>
       <OrdersContent />
     </div>

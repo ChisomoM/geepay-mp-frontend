@@ -135,6 +135,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [loginFromResponse],
   );
 
+  const employeeLogin = useCallback(
+    async (payload: {
+      merchant_id?: string;
+      store_id?: string;
+      employee_number: string;
+      pin: string;
+    }) => {
+      dispatch({ type: 'LOGIN_START' });
+      try {
+        const data = await authApi.employeeLogin(payload);
+        const user = await loginFromResponse(data);
+        return user;
+      } catch (err: any) {
+        dispatch({ type: 'LOGIN_FAILURE', payload: err.message });
+        throw err;
+      }
+    },
+    [loginFromResponse],
+  );
+
   const logout = useCallback(() => {
     setStoredToken(null);
     setStoredUser(null);
@@ -166,11 +186,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       adminProfile: state.user?.admin_profile ?? null,
       documents: state.user?.documents ?? [],
       login,
+      employeeLogin,
       loginFromResponse,
       logout,
       hasRole,
     }),
-    [state, login, loginFromResponse, logout, hasRole, isMerchant],
+    [state, login, employeeLogin, loginFromResponse, logout, hasRole, isMerchant],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

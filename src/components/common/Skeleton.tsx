@@ -4,12 +4,24 @@ export function Skeleton({ className = '' }) {
 
 export function ProductGridSkeleton() {
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-4">
       {Array.from({ length: 4 }).map((_, i) => (
-        <div key={i} className="rounded-3xl bg-cream-dark/60 p-4">
-          <Skeleton className="mb-4 aspect-square w-full rounded-2xl" />
-          <Skeleton className="mb-2 h-4 w-3/4" />
-          <Skeleton className="h-5 w-1/2" />
+        <div
+          key={i}
+          className="overflow-hidden rounded-2xl bg-white shadow-[0_1px_4px_rgba(0,0,0,0.06),0_6px_18px_-2px_rgba(0,0,0,0.08)]"
+          aria-hidden="true"
+        >
+          {/* Image with floating + skeleton */}
+          <div className="relative aspect-square">
+            <Skeleton className="h-full w-full rounded-none" />
+            <Skeleton className="absolute bottom-2 right-2 h-7 w-7 rounded-full sm:h-8 sm:w-8" />
+          </div>
+          {/* Content */}
+          <div className="px-2.5 pb-3 pt-2.5 sm:px-3.5 sm:pb-3.5 sm:pt-3">
+            <Skeleton className="mb-1.5 h-4 w-4/5" />
+            <Skeleton className="h-3.5 w-3/5" />
+            <Skeleton className="mt-2 h-4 w-2/5" />
+          </div>
         </div>
       ))}
     </div>
